@@ -1,44 +1,30 @@
-# 🚀 JobLens ML: Skills & Experience Salary Prediction
+# JobLens Salary Prediction System
 
-An end-to-end Machine Learning project that bridges exploratory data analysis with predictive modeling to forecast job salaries based on professional experience, technical skills, and completed projects. 
+End-to-end machine learning project predicting candidate salaries across **250,000 job records** and **9 features** using Python and Scikit-learn.
 
-This project is an extension of the **JobLens** data analytics initiative, shifting from descriptive analytics to predictive machine learning.
+- **Live Streamlit App:** [JobLens Salary Prediction](https://breshmabegum-joblens-salary-prediction-streamlit-app-wv78or.streamlit.app/)
 
----
+## Dataset
+- **Source:** [Kaggle — Job Salary Prediction Dataset (hosan707)](https://www.kaggle.com/datasets/hosan707/job-salary-prediction-dataset)
+- **Size:** 250,000 rows × 10 columns (9 features + `salary` target)
+- **Features:** `job_title`, `experience_years`, `education_level`, `skills_count`, `industry`, `company_size`, `location`, `remote_work`, `certifications`
+- **Salary Stats:** Min `$31,867` | Median `$143,453` | Mean `$145,718` | Max `$333,046`
 
-## 📊 Project Overview
-Salary forecasting is critical for job seekers and recruiters alike. This model analyzes key professional drivers to accurately predict compensation packages using Python and Scikit-Learn.
+## Key Results (80:20 Train-Test Split)
 
-### **Features Used in the Model:**
-1. **`Experience_Years`**: Total years of professional work experience.
-2. **`Technical_Skills_Count`**: Number of technical competencies mastered (e.g., Python, SQL, Power BI, Machine Learning).
-3. **`Projects_Completed`**: Number of end-to-end data and machine learning projects built.
+| Model | R² Score | MAE ($) | RMSE ($) |
+| :--- | :---: | :---: | :---: |
+| Linear Regression (One-Hot Encoding) | 0.9635 | $5,436.10 | $7,125.52 |
+| **HistGradientBoostingRegressor (Best)** | **0.9797** | **$4,242.31** | **$5,316.04** |
 
----
+## How to Run
+```bash
+pip install -r requirements.txt
+# Place job_salary_prediction_dataset.csv in the same folder
+python joblens_250k_pipeline.py
+streamlit run streamlit_app.py
+```
 
-## 📈 Dataset Statistics (500 Records)
-* **Total Records (Rows):** 500
-* **Average Salary (Mean):** $127,306.00
-* **Median Salary:** $128,250.00
-* **Minimum Salary:** $57,300.00
-* **Maximum Salary:** $203,900.00
-* **Target Variable:** `Salary` ($)
-
----
-
-## 🛠️ Tech Stack & Libraries
-* **Language:** Python 🐍
-* **Data Manipulation:** Pandas, NumPy
-* **Visualization:** Matplotlib, Seaborn
-* **Machine Learning:** Scikit-Learn (`LinearRegression`, `RandomForestRegressor`, `train_test_split`, `mean_squared_error`, `r2_score`)
-* **Environment:** VS Code / Google Colab
-
----
-
-## ⚙️ How to Run Locally
-
-1. **Clone the Repository:**
-   ```bash
-   git clone [https://github.com/breshmabegum/JobLens-Salary-Prediction.git](https://github.com/breshmabegum/JobLens-Salary-Prediction.git)
-   cd JobLens-Salary-Prediction
-
+## Author
+**Reshma Begum**  
+[LinkedIn](https://linkedin.com/in/reshma-begum-) | [GitHub](https://github.com/breshmabegum)
