@@ -38,13 +38,36 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+    .block-container {
+        padding-top: 1.6rem;
+        padding-bottom: 2rem;
+    }
+    .hero-card {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 16px;
+        padding: 18px 22px;
+        margin-bottom: 14px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(59, 130, 246, 0.07));
+    }
+    .hero-title {
+        font-size: 1.95rem;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        letter-spacing: -0.02em;
+    }
+    .hero-sub {
+        font-size: 0.96rem;
+        opacity: 0.85;
+        margin: 0 0 10px 0;
+    }
     .live-badge {
         display: inline-block;
-        padding: 4px 12px;
+        padding: 3px 11px;
         border-radius: 999px;
-        font-size: 0.82rem;
+        font-size: 0.78rem;
         font-weight: 600;
-        margin-right: 8px;
+        margin-right: 6px;
+        margin-bottom: 4px;
     }
     .badge-live {
         background: rgba(16, 185, 129, 0.16);
@@ -63,18 +86,147 @@ st.markdown(
     }
     .small-muted {
         color: #94a3b8;
-        font-size: 0.86rem;
+        font-size: 0.82rem;
     }
     div[data-testid="stMetric"] {
         border: 1px solid rgba(148, 163, 184, 0.22);
         border-radius: 12px;
         padding: 12px 16px;
-        background: rgba(15, 23, 42, 0.04);
+        background: rgba(148, 163, 184, 0.05);
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+DEMO_RESUME_TEXT = (
+    "B.Tech Computer Science and Engineering (Graduate / Fresher, Data Analyst Intern). "
+    "Skills: Python, SQL, MySQL, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn, "
+    "Machine Learning, EDA, Feature Engineering, Hypothesis Testing, Statistics, "
+    "Power BI, DAX, Tableau, Excel, Streamlit, Gradio, Hugging Face, Sentence-Transformers, "
+    "RAG, GenAI, Git, GitHub, Azure. "
+    "Certifications: Microsoft Azure AI Essentials, Honeywell AI Program, Data Science Training, "
+    "Power BI Course, Python using AI."
+)
+
+
+def compute_salary_breakdown(
+    model: Any,
+    input_row: pd.DataFrame,
+    metadata: dict[str, Any],
+) -> tuple[float, list[dict[str, Any]]]:
+    """Exact sequential counterfactual breakdown from baseline median profile to user prediction."""
+    baseline = {
+        "job_title": "Data Analyst",
+        "education_level": "Bachelor",
+        "industry": "Technology",
+        "company_size": "Medium",
+        "location": "Remote",
+        "remote_work": "No",
+        "experience_years": int(metadata["numeric_ranges"]["experience_years"]["median"]),
+        "skills_count": int(metadata["numeric_ranges"]["skills_count"]["median"]),
+        "certifications": int(metadata["numeric_ranges"]["certifications"]["median"]),
+    }
+    cols = metadata["feature_cols"]
+    current = dict(baseline)
+    base_pred = float(model.predict(pd.DataFrame([current])[cols])[0])
+    prev = base_pred
+    steps: list[dict[str, Any]] = []
+    label_map = {
+        "location": "Location",
+        "job_title": "Job Title",
+        "experience_years": "Experience",
+        "company_size": "Company Size",
+        "education_level": "Education",
+        "skills_count": "Skills Count",
+        "certifications": "Certifications",
+        "remote_work": "Work Mode",
+        "industry": "Industry",
+    }
+    order = [
+        "job_title",
+        "location",
+        "company_size",
+        "education_level",
+        "experience_years",
+        "skills_count",
+        "certifications",
+        "remote_work",
+        "industry",
+    ]
+    for feat in order:
+        val = input_row.iloc[0][feat]
+        if current[feat] == val:
+            continue
+        current[feat] = val
+        new_pred = float(model.predict(pd.DataFrame([current])[cols])[0])
+        delta = new_pred - prev
+        steps.append(
+            {
+                "Feature": f"{label_map.get(feat, feat)} ({val})",
+                "Delta_USD": delta,
+                "After_USD": new_pred,
+            }
+        )
+        prev = new_pred
+    return base_pred, steps
+
+
+def compute_boost_levers(
+    model: Any,
+    input_row: pd.DataFrame,
+    base_pred_usd: float,
+    metadata: dict[str, Any],
+) -> pd.DataFrame:
+    """Measure real ML salary uplift for practical career upgrades."""
+    cols = metadata["feature_cols"]
+    row = input_row.iloc[0].to_dict()
+    candidates: list[tuple[str, str, Any]] = []
+
+    if int(row["skills_count"]) < 19:
+        target = min(19, int(row["skills_count"]) + 5)
+        candidates.append((f"Add {target - int(row['skills_count'])} more skills (→ {target})", "skills_count", target))
+    if int(row["certifications"]) < 5:
+        target = min(5, int(row["certifications"]) + 2)
+        candidates.append((f"Earn {target - int(row['certifications'])} certifications (→ {target})", "certifications", target))
+    if int(row["experience_years"]) < 20:
+        target = min(20, int(row["experience_years"]) + 2)
+        candidates.append((f"Gain 2 more years exp (→ {target} yrs)", "experience_years", target))
+    if row["remote_work"] != "Yes":
+        candidates.append(("Switch to Remote role", "remote_work", "Yes"))
+    if row["company_size"] != "Enterprise":
+        candidates.append(("Move to Enterprise company", "company_size", "Enterprise"))
+    if row["education_level"] in ("High School", "Diploma", "Bachelor"):
+        candidates.append(("Upgrade Education to Master", "education_level", "Master"))
+
+    levers = []
+    for label, feat, new_val in candidates:
+        mod = dict(row)
+        mod[feat] = new_val
+        new_pred = float(model.predict(pd.DataFrame([mod])[cols])[0])
+        gain_usd = new_pred - base_pred_usd
+        levers.append(
+            {
+                "Action": label,
+                "Gain_USD": gain_usd,
+                "New_USD": new_pred,
+                "Change (%)": round(gain_usd / max(base_pred_usd, 1.0) * 100, 1),
+            }
+        )
+    out = pd.DataFrame(levers)
+    if not out.empty:
+        out = out.sort_values("Gain_USD", ascending=False).reset_index(drop=True)
+    return out
+
+
+def style_plotly(fig: go.Figure, height: int = 340) -> go.Figure:
+    fig.update_layout(
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        margin=dict(l=10, r=12, t=24, b=10),
+    )
+    return fig
 
 
 # ---------------------------------------------------------------------------
@@ -275,16 +427,24 @@ with st.sidebar:
 # ---------------------------------------------------------------------------
 # Hero header
 # ---------------------------------------------------------------------------
-st.title("JobLens Live: Real-Time Job Market & Salary Predictor")
-
 badge_html = (
-    '<span class="live-badge badge-live">● LIVE DATA CONNECTED</span>'
+    '<span class="live-badge badge-live">● LIVE APIs CONNECTED</span>'
     if is_live
     else '<span class="live-badge badge-snapshot">● DAILY SNAPSHOT ACTIVE</span>'
 )
 fx_badge = f'<span class="live-badge badge-info">1 USD = ₹{inr_rate:.2f}</span>'
-time_badge = f'<span class="small-muted">Last synced: {live_meta.get("fetched_at_ist", "N/A")} · Auto-updated daily via GitHub Actions</span>'
-st.markdown(f"{badge_html}{fx_badge}{time_badge}", unsafe_allow_html=True)
+city_badge = f'<span class="live-badge badge-info">📍 {selected_city}</span>'
+time_badge = f'<span class="small-muted">Synced {live_meta.get("fetched_at_ist", "N/A")} · Auto-updated daily via GitHub Actions</span>'
+st.markdown(
+    f"""
+    <div class="hero-card">
+        <div class="hero-title">JobLens Live</div>
+        <div class="hero-sub">Real-Time Job Market Intelligence · Resume-to-Job Matching · Explainable ML Salary Prediction</div>
+        <div>{badge_html}{city_badge}{fx_badge}{time_badge}</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 hgb_metrics = model_meta["models"]["hist_gradient_boosting"]
 lr_metrics = model_meta["models"]["linear_regression"]
@@ -372,13 +532,23 @@ with tab_resume:
         if parse_error:
             st.error(parse_error)
     else:
-        with st.expander("Or paste your resume / skills text quickly (no file needed)"):
-            resume_text = st.text_area(
-                "Paste resume text or skills",
-                placeholder="e.g. Python, SQL, Pandas, NumPy, Scikit-learn, Power BI, Tableau, Excel, Streamlit, RAG, Machine Learning, B.Tech CSE, Data Analyst Intern",
-                height=110,
-                key="resume_paste",
-            )
+        demo_c1, demo_c2 = st.columns([1.3, 2.7])
+        if demo_c1.button("✨ Try Demo Profile (AI / Data Fresher)", use_container_width=True, type="secondary"):
+            st.session_state["resume_demo_active"] = True
+        if st.session_state.get("resume_demo_active"):
+            if demo_c2.button("Clear Demo", use_container_width=False):
+                st.session_state["resume_demo_active"] = False
+                st.rerun()
+            resume_text = DEMO_RESUME_TEXT
+            st.caption("Showing sample **Data Analyst / AI Fresher** profile. Upload your own PDF/DOCX above anytime!")
+        else:
+            with st.expander("Or paste your resume / skills text quickly (no file needed)"):
+                resume_text = st.text_area(
+                    "Paste resume text or skills",
+                    placeholder="e.g. Python, SQL, Pandas, NumPy, Scikit-learn, Power BI, Tableau, Excel, Streamlit, RAG, Machine Learning, B.Tech CSE, Data Analyst Intern",
+                    height=110,
+                    key="resume_paste",
+                )
 
     if resume_text.strip():
         profile = parse_resume_profile(resume_text)
@@ -1040,6 +1210,57 @@ with tab_predict:
             f"**{format_money(adj_hgb_usd, currency, fx_rates)}** — "
             f"raw ML model outputs country-level prediction ({format_money(pred_hgb_usd, currency, fx_rates)}) because the training dataset is country-level."
         )
+
+    st.divider()
+    ex1, ex2 = st.columns([1.2, 1], gap="large")
+    with ex1:
+        st.markdown("#### Why This Salary? (Explainable ML Breakdown)")
+        st.caption("Step-by-step counterfactual impact from median baseline profile to your exact prediction.")
+        base_usd, wf_steps = compute_salary_breakdown(hgb_model, input_row, model_meta)
+        wf_labels = ["Baseline"] + [s["Feature"] for s in wf_steps] + ["Your Estimate"]
+        wf_measures = ["absolute"] + ["relative"] * len(wf_steps) + ["total"]
+        wf_vals = [convert_amount(base_usd, currency, fx_rates)] + [
+            convert_amount(s["Delta_USD"], currency, fx_rates) for s in wf_steps
+        ] + [0.0]
+        fig_wf = go.Figure(
+            go.Waterfall(
+                orientation="v",
+                measure=wf_measures,
+                x=wf_labels,
+                y=wf_vals,
+                increasing={"marker": {"color": "#10b981"}},
+                decreasing={"marker": {"color": "#ef4444"}},
+                totals={"marker": {"color": "#3b82f6"}},
+                connector={"line": {"color": "rgba(148,163,184,0.45)"}},
+            )
+        )
+        fig_wf.update_layout(
+            yaxis_title=currency_unit_label(currency),
+            xaxis_tickangle=-30,
+        )
+        style_plotly(fig_wf, height=340)
+        st.plotly_chart(fig_wf, use_container_width=True)
+
+    with ex2:
+        st.markdown("#### How to Boost This Salary (ML What-If)")
+        st.caption("Simulated uplift on your current profile using the trained HGB model.")
+        levers_df = compute_boost_levers(hgb_model, input_row, pred_hgb_usd, model_meta)
+        if not levers_df.empty:
+            show_levers = levers_df.copy()
+            show_levers["Estimated Uplift"] = show_levers["Gain_USD"].apply(
+                lambda g: ("+" if g >= 0 else "") + format_money(g, currency, fx_rates)
+            )
+            show_levers["New Salary"] = show_levers["New_USD"].apply(
+                lambda v: format_money(v, currency, fx_rates)
+            )
+            st.dataframe(
+                show_levers[["Action", "Estimated Uplift", "New Salary", "Change (%)"]],
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Change (%)": st.column_config.NumberColumn("Δ %", format="%+.1f%%"),
+                },
+            )
 
     st.divider()
     st.markdown(f"#### ML Prediction vs Live Market Postings — `{job_title}`")
