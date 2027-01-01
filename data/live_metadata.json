@@ -1,8 +1,8 @@
 {
-  "fetched_at_utc": "2027-01-01T09:03:31.356459+00:00",
-  "fetched_at_ist": "2027-01-01 14:33 IST",
+  "fetched_at_utc": "2027-01-01T09:50:01.845771+00:00",
+  "fetched_at_ist": "2027-01-01 15:20 IST",
   "mode": "live",
-  "total_jobs": 440,
+  "total_jobs": 444,
   "jobs_with_salary": 10,
   "sources": {
     "Remotive": {
@@ -12,7 +12,7 @@
     },
     "Jobicy": {
       "ok": true,
-      "count": 131,
+      "count": 135,
       "error": null
     },
     "Arbeitnow": {
@@ -34,6 +34,6 @@
   },
   "fx_updated": "Fri, 01 Jan 2027 00:02:31 +0000",
   "fx_is_live": true,
-  "snapshot_total_jobs": 440,
+  "snapshot_total_jobs": 454,
   "snapshot_jobs_with_salary": 10
 }
