@@ -361,3 +361,24 @@ def build_portal_links(
         )
 
     return portals
+
+
+def build_portal_url_map(
+    keyword: str,
+    city_key: str = "Hyderabad",
+    experience_years: int | None = None,
+    work_mode: str = "Any",
+    freshness: str = "Last 7 days",
+) -> dict[str, str]:
+    """Return a {portal_name: url} mapping for compact skill-by-portal tables."""
+    return {
+        p["name"]: p["url"]
+        for p in build_portal_links(
+            keyword=keyword,
+            city_key=city_key,
+            experience_years=experience_years,
+            work_mode=work_mode,
+            freshness=freshness,
+        )
+    }
+

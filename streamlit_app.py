@@ -16,7 +16,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from live_jobs_fetcher import DEFAULT_FX_RATES, classify_region, fetch_all_live_jobs
-from portal_links import CITY_OPTIONS, FRESHNESS_OPTIONS, build_portal_links
+from portal_links import CITY_OPTIONS, FRESHNESS_OPTIONS, build_portal_links, build_portal_url_map
 
 BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = BASE_DIR / "models"
@@ -325,50 +325,135 @@ tab_live, tab_predict, tab_model, tab_pipeline = st.tabs(
 
 # =========================== TAB 1: LIVE JOB MARKET =========================
 with tab_live:
-    st.subheader(f"Apply Live in {selected_city} — Official Job Portals")
+    st.subheader(f"Skills → Direct Apply ({selected_city})")
     st.caption(
-        "LinkedIn & Naukri don't offer free public APIs and prohibit scraping — these buttons open "
-        "exact, live, pre-filtered searches straight inside the official apps with zero stale data."
+        f"Pick your role or skills below — every row gives instant live **Apply ↗** links in **{selected_city}** "
+        "across official portals (no scraping, zero stale listings)."
     )
 
-    p_c1, p_c2, p_c3, p_c4 = st.columns([2, 1, 1, 1])
-    portal_keyword = p_c1.text_input(
-        "Role / Skill to search",
+    p_c1, p_c2, p_c3, p_c4 = st.columns([2.2, 1, 1, 1])
+    target_role = p_c1.text_input(
+        "Target Role (optional — combines with skills)",
         value="Data Analyst",
-        placeholder="e.g. Data Analyst, Data Scientist, Python, AI Engineer",
+        placeholder="e.g. Data Analyst, Data Scientist, AI Engineer",
         key="portal_kw",
     )
     portal_exp = p_c2.number_input("Experience (yrs)", min_value=0, max_value=20, value=0, step=1, key="portal_exp")
     portal_mode = p_c3.selectbox("Work Mode", ["Any", "Remote", "Hybrid", "On-site"], key="portal_mode")
     portal_fresh = p_c4.selectbox("Posted Within", list(FRESHNESS_OPTIONS.keys()), index=1, key="portal_fresh")
 
-    portals = build_portal_links(
-        keyword=portal_keyword,
-        city_key=selected_city,
-        experience_years=int(portal_exp),
-        work_mode=portal_mode,
-        freshness=portal_fresh,
+    # Compute live demand counts per skill from API snapshot
+    all_skill_counts_df = extract_skill_counts(jobs_df)
+    skill_demand_map = (
+        dict(zip(all_skill_counts_df["Skill"], all_skill_counts_df["Job Count"]))
+        if not all_skill_counts_df.empty
+        else {}
     )
-    cols_per_row = 4
-    for i in range(0, len(portals), cols_per_row):
-        row_cols = st.columns(cols_per_row)
-        for col, portal in zip(row_cols, portals[i : i + cols_per_row]):
-            with col:
-                with st.container(border=True):
-                    st.markdown(f"**{portal['name']}**  `{portal['badge']}`")
-                    st.caption(portal["description"])
-                    st.link_button(
-                        f"Open {portal['name']} ↗",
-                        url=portal["url"],
-                        use_container_width=True,
-                    )
+    default_skills = [
+        "Python",
+        "SQL",
+        "Machine Learning",
+        "AI / GenAI",
+        "Power BI",
+        "Excel",
+        "AWS",
+        "Tableau",
+    ]
+    skill_options = sorted(set(default_skills + list(skill_demand_map.keys())))
+    selected_skills = st.multiselect(
+        "Your Skills (each skill gets direct Apply links right next to it)",
+        options=skill_options,
+        default=["Python", "SQL", "Machine Learning", "AI / GenAI", "Power BI", "Excel"],
+        key="apply_skills_multi",
+    )
+
+    # Build unified Skills -> Direct Apply rows
+    apply_rows: list[dict[str, Any]] = []
+    if target_role.strip() or selected_skills:
+        combined_query = " ".join(
+            [p for p in [target_role.strip(), " ".join(selected_skills[:3])] if p]
+        )
+        umap = build_portal_url_map(combined_query, selected_city, int(portal_exp), portal_mode, portal_fresh)
+        row_combined: dict[str, Any] = {
+            "Skill / Target": f"🎯 {target_role.strip() or 'All'} + Top Skills",
+            "City": selected_city,
+            "Live Demand": "Combined",
+        }
+        row_combined.update(umap)
+        apply_rows.append(row_combined)
+
+    if target_role.strip():
+        umap_role = build_portal_url_map(target_role.strip(), selected_city, int(portal_exp), portal_mode, portal_fresh)
+        row_role: dict[str, Any] = {
+            "Skill / Target": f"Role: {target_role.strip()}",
+            "City": selected_city,
+            "Live Demand": f"{int(jobs_df['role_category'].str.lower().eq(target_role.strip().lower()).sum())} API jobs" if not jobs_df.empty else "Live",
+        }
+        row_role.update(umap_role)
+        apply_rows.append(row_role)
+
+    for sk in selected_skills:
+        q = f"{target_role.strip()} {sk}".strip() if target_role.strip() else sk
+        umap_sk = build_portal_url_map(q, selected_city, int(portal_exp), portal_mode, portal_fresh)
+        cnt = skill_demand_map.get(sk)
+        row_sk: dict[str, Any] = {
+            "Skill / Target": sk,
+            "City": selected_city,
+            "Live Demand": f"{cnt} API jobs" if cnt is not None else "Live Search",
+        }
+        row_sk.update(umap_sk)
+        apply_rows.append(row_sk)
+
+    if apply_rows:
+        apply_df = pd.DataFrame(apply_rows)
+        if city_info["is_india"]:
+            portal_cols = [
+                c
+                for c in ["LinkedIn Jobs", "Naukri.com", "Indeed India", "Foundit (Monster)", "Internshala Jobs", "Google Jobs"]
+                if c in apply_df.columns
+            ]
+            col_labels = {
+                "LinkedIn Jobs": "LinkedIn",
+                "Naukri.com": "Naukri",
+                "Indeed India": "Indeed",
+                "Foundit (Monster)": "Foundit",
+                "Internshala Jobs": "Internshala",
+                "Google Jobs": "Google Jobs",
+            }
+        else:
+            portal_cols = [
+                c
+                for c in ["LinkedIn Jobs", "Indeed", "Glassdoor", "Wellfound", "Google Jobs"]
+                if c in apply_df.columns
+            ]
+            col_labels = {
+                "LinkedIn Jobs": "LinkedIn",
+                "Indeed": "Indeed",
+                "Glassdoor": "Glassdoor",
+                "Wellfound": "Wellfound",
+                "Google Jobs": "Google Jobs",
+            }
+
+        col_cfg: dict[str, Any] = {
+            "Skill / Target": st.column_config.TextColumn("Skill / Role", width="medium"),
+            "City": st.column_config.TextColumn("Location", width="small"),
+            "Live Demand": st.column_config.TextColumn("Signal", width="small"),
+        }
+        for pc in portal_cols:
+            col_cfg[pc] = st.column_config.LinkColumn(col_labels[pc], display_text="Apply ↗")
+
+        st.dataframe(
+            apply_df[["Skill / Target", "City", "Live Demand"] + portal_cols],
+            use_container_width=True,
+            hide_index=True,
+            column_config=col_cfg,
+        )
 
     st.divider()
     st.subheader("Global Live API Feed (Remotive · Jobicy · Arbeitnow)")
     st.caption(
-        "Real-time JSON feed fetched automatically every day. Use the **Region Eligibility** filter below "
-        "to focus on **India / Worldwide** roles instead of foreign-only postings. "
-        "Add free **Adzuna India** keys in Secrets to pull direct Hyderabad/India salary listings into this table."
+        "Real-time JSON feed updated daily. Every row shows **Detected Skills**, direct **Apply ↗**, "
+        f"and a **`Find in {selected_city} ↗`** button (LinkedIn / Naukri) right next to it!"
     )
 
     if jobs_df.empty:
@@ -506,18 +591,19 @@ with tab_live:
         display_df["Salary"] = display_df["salary_mid_usd"].apply(
             lambda v: format_money(v, currency, fx_rates) if pd.notna(v) else "Not disclosed"
         )
+        display_df["city_linkedin_url"] = display_df["title"].apply(
+            lambda t: build_portal_url_map(str(t), selected_city, int(portal_exp), portal_mode, portal_fresh).get("LinkedIn Jobs", "")
+        )
         show_cols = [
             "published_at",
-            "source",
             "title",
             "company",
-            "role_category",
-            "region_group",
             "location",
-            "remote",
+            "region_group",
             "Salary",
             "skills",
             "url",
+            "city_linkedin_url",
         ]
         st.dataframe(
             display_df[show_cols],
@@ -525,16 +611,17 @@ with tab_live:
             hide_index=True,
             column_config={
                 "published_at": "Posted",
-                "source": "Source",
                 "title": "Job Title",
                 "company": "Company",
-                "role_category": "Role Category",
-                "region_group": "Region",
                 "location": "Location",
-                "remote": "Remote",
+                "region_group": "Region",
                 "Salary": f"Est. Annual ({currency})",
                 "skills": "Detected Skills",
-                "url": st.column_config.LinkColumn("Apply", display_text="Open ↗"),
+                "url": st.column_config.LinkColumn("Direct Apply", display_text="Apply ↗"),
+                "city_linkedin_url": st.column_config.LinkColumn(
+                    f"In {selected_city}",
+                    display_text=f"{selected_city} ↗",
+                ),
             },
         )
 
