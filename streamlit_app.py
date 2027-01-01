@@ -15,7 +15,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from live_jobs_fetcher import DEFAULT_FX_RATES, fetch_all_live_jobs
+from live_jobs_fetcher import DEFAULT_FX_RATES, classify_region, fetch_all_live_jobs
+from portal_links import CITY_OPTIONS, FRESHNESS_OPTIONS, build_portal_links
 
 BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = BASE_DIR / "models"
@@ -112,6 +113,11 @@ def load_snapshot() -> tuple[pd.DataFrame, dict[str, Any]]:
         "fx_rates": dict(DEFAULT_FX_RATES),
         "fx_is_live": False,
     }
+    if not df.empty and "region_group" not in df.columns:
+        df["region_group"] = df.apply(
+            lambda r: classify_region(str(r.get("location", "")), str(r.get("title", "")), str(r.get("source", ""))),
+            axis=1,
+        )
     if meta_path.exists():
         try:
             loaded = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -206,13 +212,21 @@ adzuna_key = _get_secret("ADZUNA_APP_KEY")
 
 with st.sidebar:
     st.markdown("## 📊 JobLens Live")
-    st.caption("Real-Time Job Market Intelligence & ML Salary Predictor")
+    st.caption("India & Global Job Market + ML Salary Predictor")
     st.divider()
+
+    selected_city = st.selectbox(
+        "📍 Target City / Region",
+        options=list(CITY_OPTIONS.keys()),
+        index=0,  # Hyderabad default
+    )
+    city_info = CITY_OPTIONS[selected_city]
 
     currency = st.radio(
         "Display Currency",
-        options=["USD", "INR"],
-        format_func=lambda c: "USD ($) / year" if c == "USD" else "INR (₹) / LPA (Live FX)",
+        options=["INR", "USD"],
+        index=0 if city_info["is_india"] else 1,
+        format_func=lambda c: "INR (₹) / LPA (Live FX)" if c == "INR" else "USD ($) / year",
         horizontal=True,
     )
 
@@ -302,7 +316,7 @@ st.divider()
 # ---------------------------------------------------------------------------
 tab_live, tab_predict, tab_model, tab_pipeline = st.tabs(
     [
-        "🌐 Live Job Market",
+        f"🇮🇳 Live Jobs ({selected_city})",
         "💰 Live Salary Predictor (ML)",
         "📈 Model Performance & Insights",
         "⚙️ Data Pipeline & Export",
@@ -311,20 +325,76 @@ tab_live, tab_predict, tab_model, tab_pipeline = st.tabs(
 
 # =========================== TAB 1: LIVE JOB MARKET =========================
 with tab_live:
+    st.subheader(f"Apply Live in {selected_city} — Official Job Portals")
+    st.caption(
+        "LinkedIn & Naukri don't offer free public APIs and prohibit scraping — these buttons open "
+        "exact, live, pre-filtered searches straight inside the official apps with zero stale data."
+    )
+
+    p_c1, p_c2, p_c3, p_c4 = st.columns([2, 1, 1, 1])
+    portal_keyword = p_c1.text_input(
+        "Role / Skill to search",
+        value="Data Analyst",
+        placeholder="e.g. Data Analyst, Data Scientist, Python, AI Engineer",
+        key="portal_kw",
+    )
+    portal_exp = p_c2.number_input("Experience (yrs)", min_value=0, max_value=20, value=0, step=1, key="portal_exp")
+    portal_mode = p_c3.selectbox("Work Mode", ["Any", "Remote", "Hybrid", "On-site"], key="portal_mode")
+    portal_fresh = p_c4.selectbox("Posted Within", list(FRESHNESS_OPTIONS.keys()), index=1, key="portal_fresh")
+
+    portals = build_portal_links(
+        keyword=portal_keyword,
+        city_key=selected_city,
+        experience_years=int(portal_exp),
+        work_mode=portal_mode,
+        freshness=portal_fresh,
+    )
+    cols_per_row = 4
+    for i in range(0, len(portals), cols_per_row):
+        row_cols = st.columns(cols_per_row)
+        for col, portal in zip(row_cols, portals[i : i + cols_per_row]):
+            with col:
+                with st.container(border=True):
+                    st.markdown(f"**{portal['name']}**  `{portal['badge']}`")
+                    st.caption(portal["description"])
+                    st.link_button(
+                        f"Open {portal['name']} ↗",
+                        url=portal["url"],
+                        use_container_width=True,
+                    )
+
+    st.divider()
+    st.subheader("Global Live API Feed (Remotive · Jobicy · Arbeitnow)")
+    st.caption(
+        "Real-time JSON feed fetched automatically every day. Use the **Region Eligibility** filter below "
+        "to focus on **India / Worldwide** roles instead of foreign-only postings. "
+        "Add free **Adzuna India** keys in Secrets to pull direct Hyderabad/India salary listings into this table."
+    )
+
     if jobs_df.empty:
         st.warning("No live job postings available right now. Click **Refresh Live Data Now** in the sidebar.")
     else:
-        f1, f2, f3, f4 = st.columns([2, 1.3, 1.2, 1])
-        keyword = f1.text_input("Search title, company, or skill", placeholder="e.g. Python, Data Analyst, AI")
+        if "region_group" not in jobs_df.columns:
+            jobs_df["region_group"] = jobs_df.apply(
+                lambda r: classify_region(str(r.get("location", "")), str(r.get("title", "")), str(r.get("source", ""))),
+                axis=1,
+            )
+
+        f1, f2, f3, f4 = st.columns([2, 1.3, 1.3, 1])
+        keyword = f1.text_input("Search API feed (title, company, skill)", placeholder="e.g. Python, Data Analyst, AI")
         role_opts = ["All Roles"] + sorted(jobs_df["role_category"].dropna().unique().tolist())
         sel_role = f2.selectbox("Role Category", role_opts)
-        src_opts = ["All Sources"] + sorted(jobs_df["source"].dropna().unique().tolist())
-        sel_source = f3.selectbox("Source", src_opts)
+        region_opts = ["All Regions", "India / Worldwide Eligible"] + sorted(
+            jobs_df["region_group"].dropna().unique().tolist()
+        )
+        sel_region = f3.selectbox("Region Eligibility", region_opts, index=0)
         only_sal = f4.checkbox("Salary disclosed only", value=False)
 
-        f5, f6 = st.columns([2, 1])
-        loc_keyword = f5.text_input("Filter by location", placeholder="e.g. Worldwide, USA, Europe, India, Remote")
-        only_remote = f6.checkbox("Remote only", value=False)
+        f5, f6, f7 = st.columns([2, 1.3, 1])
+        loc_keyword = f5.text_input("Filter by location text", placeholder="e.g. Hyderabad, India, APAC, Worldwide, Europe")
+        src_opts = ["All Sources"] + sorted(jobs_df["source"].dropna().unique().tolist())
+        sel_source = f6.selectbox("Source", src_opts)
+        only_remote = f7.checkbox("Remote only", value=False)
 
         fdf = jobs_df.copy()
         if keyword.strip():
@@ -337,6 +407,10 @@ with tab_live:
             fdf = fdf[mask]
         if sel_role != "All Roles":
             fdf = fdf[fdf["role_category"] == sel_role]
+        if sel_region == "India / Worldwide Eligible":
+            fdf = fdf[fdf["region_group"].isin(["India / Hyderabad", "Remote (Worldwide / APAC)"])]
+        elif sel_region != "All Regions":
+            fdf = fdf[fdf["region_group"] == sel_region]
         if sel_source != "All Sources":
             fdf = fdf[fdf["source"] == sel_source]
         if loc_keyword.strip():
@@ -438,6 +512,7 @@ with tab_live:
             "title",
             "company",
             "role_category",
+            "region_group",
             "location",
             "remote",
             "Salary",
@@ -454,6 +529,7 @@ with tab_live:
                 "title": "Job Title",
                 "company": "Company",
                 "role_category": "Role Category",
+                "region_group": "Region",
                 "location": "Location",
                 "remote": "Remote",
                 "Salary": f"Est. Annual ({currency})",
@@ -576,6 +652,33 @@ with tab_predict:
         )
         fig_curve.update_layout(height=280, margin=dict(l=10, r=10, t=20, b=10))
         st.plotly_chart(fig_curve, use_container_width=True)
+
+    st.divider()
+    st.markdown(f"#### Apply Live for `{job_title}` in `{selected_city}` ({experience_years} yrs exp)")
+    pred_portals = build_portal_links(
+        keyword=job_title,
+        city_key=selected_city,
+        experience_years=int(experience_years),
+        work_mode="Remote" if remote_work == "Yes" else ("Hybrid" if remote_work == "Hybrid" else "Any"),
+        freshness="Last 7 days",
+    )
+    btn_cols = st.columns(min(4, len(pred_portals)))
+    for col, portal in zip(btn_cols, pred_portals[:4]):
+        with col:
+            st.link_button(
+                f"{portal['name']} ↗",
+                url=portal["url"],
+                use_container_width=True,
+            )
+
+    if city_info["is_india"]:
+        mult = float(city_info["salary_multiplier"])
+        adj_hgb_usd = pred_hgb_usd * mult
+        st.caption(
+            f"📍 **{selected_city} City Benchmark (display adjustment ×{mult:.2f} vs India ML baseline):** "
+            f"**{format_money(adj_hgb_usd, currency, fx_rates)}** — "
+            f"raw ML model outputs country-level prediction ({format_money(pred_hgb_usd, currency, fx_rates)}) because the training dataset is country-level."
+        )
 
     st.divider()
     st.markdown(f"#### ML Prediction vs Live Market Postings — `{job_title}`")

@@ -100,6 +100,7 @@ SNAPSHOT_COLS = [
     "role_category",
     "company",
     "location",
+    "region_group",
     "remote",
     "job_type",
     "experience_level",
@@ -113,6 +114,31 @@ SNAPSHOT_COLS = [
     "url",
     "fetched_at",
 ]
+
+
+def classify_region(location: str, title: str = "", source: str = "") -> str:
+    """Tag jobs by apply eligibility so India/Hyderabad seekers can filter fast."""
+    if source.lower().startswith("adzuna (in)"):
+        return "India / Hyderabad"
+    blob = f"{location or ''} {title or ''}".lower()
+    if re.search(
+        r"\bindia\b|\bhyderabad\b|\bbengaluru\b|\bbangalore\b|\bpune\b|\bchennai\b|\bmumbai\b|\bdelhi\b|\bnoida\b|\bgurgaon\b|\bgurugram\b|\bkolkata\b|\bsecunderabad\b",
+        blob,
+    ):
+        return "India / Hyderabad"
+    if re.search(r"\bworldwide\b|\banywhere\b|\bglobal\b|\bapac\b|\basia\b|\binternational\b", blob):
+        return "Remote (Worldwide / APAC)"
+    if re.search(
+        r"\busa\b|\bunited states\b|\bus only\b|\bcanada\b|\bnorth america\b|\bamericas\b|\blatam\b|\bbrazil\b|\bmexico\b|\bnew york\b|\bsan francisco\b|\bcalifornia\b|\btexas\b",
+        blob,
+    ):
+        return "USA / Americas"
+    if re.search(
+        r"\beurope\b|\bemea\b|\buk\b|\bunited kingdom\b|\blondon\b|\bgermany\b|\bberlin\b|\bmunich\b|\bfrankfurt\b|\bhamburg\b|\bdüsseldorf\b|\bköln\b|\bhannover\b|\bparis\b|\bfrance\b|\btoulouse\b|\bnetherlands\b|\bamsterdam\b|\bswitzerland\b|\bzurich\b|\bzürich\b|\bpoland\b|\bspain\b|\bitaly\b|\bsweden\b|\bireland\b|\baustria\b|\bbelgium\b|\bbristol\b",
+        blob,
+    ):
+        return "Europe / UK"
+    return "Other International"
 
 
 def _strip_html(text: str | None) -> str:
@@ -286,6 +312,7 @@ def fetch_remotive(fx_rates: dict[str, float], fetched_at: str, limit: int = 100
             lo_usd, hi_usd, curr = parse_salary_string(sal_raw, fx_rates)
             mid_usd = round((lo_usd + hi_usd) / 2, 0) if lo_usd and hi_usd else None
             skills = extract_skills(title, [str(t) for t in tags], desc)
+            loc_str = str(j.get("candidate_required_location") or "Worldwide").strip()
             rows.append(
                 {
                     "job_id": jid,
@@ -293,7 +320,8 @@ def fetch_remotive(fx_rates: dict[str, float], fetched_at: str, limit: int = 100
                     "title": title,
                     "role_category": normalize_role(title),
                     "company": str(j.get("company_name", "")).strip(),
-                    "location": str(j.get("candidate_required_location") or "Worldwide").strip(),
+                    "location": loc_str,
+                    "region_group": classify_region(loc_str, title, "Remotive"),
                     "remote": "Yes",
                     "job_type": str(j.get("job_type") or "full_time").replace("_", " ").title(),
                     "experience_level": "Not specified",
@@ -359,6 +387,7 @@ def fetch_jobicy(fx_rates: dict[str, float], fetched_at: str, count: int = 50) -
             job_type = j.get("jobType")
             job_type_str = ", ".join(job_type) if isinstance(job_type, list) else str(job_type or "Full-Time")
             skills = extract_skills(title, [str(t) for t in tags], desc)
+            loc_str = str(j.get("jobGeo") or "Worldwide").strip()
             rows.append(
                 {
                     "job_id": jid,
@@ -366,7 +395,8 @@ def fetch_jobicy(fx_rates: dict[str, float], fetched_at: str, count: int = 50) -
                     "title": title,
                     "role_category": normalize_role(title),
                     "company": html.unescape(str(j.get("companyName", "")).strip()),
-                    "location": str(j.get("jobGeo") or "Worldwide").strip(),
+                    "location": loc_str,
+                    "region_group": classify_region(loc_str, title, "Jobicy"),
                     "remote": "Yes",
                     "job_type": job_type_str.replace("-", " ").title(),
                     "experience_level": str(j.get("jobLevel") or "Not specified").strip(),
@@ -405,6 +435,7 @@ def fetch_arbeitnow(fx_rates: dict[str, float], fetched_at: str, max_pages: int 
             sal_raw = sal_match.group(0) if sal_match else ""
             lo_usd, hi_usd, curr = parse_salary_string(sal_raw, fx_rates, default_currency="EUR")
             mid_usd = round((lo_usd + hi_usd) / 2, 0) if lo_usd and hi_usd else None
+            loc_str = str(j.get("location") or ("Remote" if j.get("remote") else "Europe")).strip()
             rows.append(
                 {
                     "job_id": f"arbeitnow-{j.get('slug', '')}",
@@ -412,7 +443,8 @@ def fetch_arbeitnow(fx_rates: dict[str, float], fetched_at: str, max_pages: int 
                     "title": title,
                     "role_category": normalize_role(title),
                     "company": str(j.get("company_name", "")).strip(),
-                    "location": str(j.get("location") or ("Remote" if j.get("remote") else "Europe")).strip(),
+                    "location": loc_str,
+                    "region_group": classify_region(loc_str, title, "Arbeitnow"),
                     "remote": "Yes" if j.get("remote") else "No",
                     "job_type": ", ".join(str(t) for t in job_types).title() if job_types else "Full Time",
                     "experience_level": "Not specified",
@@ -474,14 +506,16 @@ def fetch_adzuna_optional(
             loc_name = (j.get("location") or {}).get("display_name") or country.upper()
             comp_name = (j.get("company") or {}).get("display_name") or "Unknown"
             skills = extract_skills(title, [], desc)
+            src_label = f"Adzuna ({country.upper()})"
             rows.append(
                 {
                     "job_id": f"adzuna-{country}-{j.get('id', '')}",
-                    "source": f"Adzuna ({country.upper()})",
+                    "source": src_label,
                     "title": title,
                     "role_category": normalize_role(title),
                     "company": comp_name,
                     "location": loc_name,
+                    "region_group": classify_region(loc_name, title, src_label),
                     "remote": "Hybrid" if "remote" in (title + " " + desc).lower() else "No",
                     "job_type": str(j.get("contract_time") or "Full Time").replace("_", " ").title(),
                     "experience_level": "Not specified",
