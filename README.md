@@ -25,11 +25,11 @@ An end-to-end **real-time job market analytics & ML salary prediction platform**
 
 ## Key Features
 
-1. **Hyderabad & India Live Portal Launcher (`portal_links.py`):** Choose **Hyderabad** (default), Bengaluru, Chennai, Pune, Mumbai, Delhi NCR, Remote (India), All India, USA, UK, or Worldwide — and launch exact, pre-filtered live searches (by role, experience, work mode, & freshness) directly on **LinkedIn Jobs, Naukri.com, Indeed India, Foundit, Internshala, Glassdoor India, Google Jobs, and Instahyre**.
-2. **Global Live Job API Feed:** Search/filter live postings by keyword, role category, **region eligibility** (`India / Worldwide Eligible`), location, remote status, and disclosed salary; view live top in-demand skills, role distribution, disclosed salary box plots, and clickable **Apply** links.
-3. **Interactive ML Salary Predictor:** Enter all 9 profile features (job title, experience, education, skills, industry, company size, location, remote work, certifications) to get instant **INR (LPA) / USD** predictions, city cost-of-living display adjustment for India hubs, **80% calibrated residual range**, **0–20 yr what-if salary curve**, and 1-click apply links for the predicted role in your chosen city.
-4. **Real Model Benchmarks & Insights:** Computed held-out metrics (`R²`, `MAE`, `RMSE`, `MAPE`), **permutation feature importance**, actual vs predicted scatter plot, and interactive 250k dataset benchmark explorer.
-5. **Automated Pipeline & Export:** Health status monitor for every live API source, graceful snapshot fallback, and one-click CSV / JSON downloads.
+1. **Resume Upload → Matching Jobs & Skill Gap (`resume_matcher.py`):** Upload any PDF, DOCX, or TXT resume (processed strictly in memory — never saved!) to auto-extract skills, rank best-fit roles, estimate salary with the trained ML model, score live jobs (`Match %`, `Matched Skills`, `Missing Skills`), chart high-demand skill gaps, and auto-build direct Apply links for your city.
+2. **Hyderabad & India Skills → Direct Apply (`portal_links.py`):** Unified table where every skill/role row has instant pre-filtered **Apply ↗** links in **Hyderabad** (default), Bengaluru, Chennai, Pune, Mumbai, Delhi NCR, Remote (India), All India, USA, UK, or Worldwide across **LinkedIn Jobs, Naukri.com, Indeed India, Foundit, Internshala, and Google Jobs**.
+3. **Global Live Job API Feed:** Search/filter live postings by keyword, role category, **region eligibility** (`India / Worldwide Eligible`), location, remote status, and disclosed salary; view live top in-demand skills, role distribution, disclosed salary box plots, and side-by-side **Apply ↗** + **Hyderabad ↗** links.
+4. **Interactive ML Salary Predictor:** Enter all 9 profile features to get instant **INR (LPA) / USD** predictions, city cost-of-living display adjustment for India hubs, **80% calibrated residual range**, **0–20 yr what-if salary curve**, and 1-click apply links for the predicted role in your chosen city.
+5. **Real Model Benchmarks & Automated Pipeline:** Computed held-out metrics (`R²`, `MAE`, `RMSE`, `MAPE`), **permutation feature importance**, actual vs predicted scatter plot, daily GitHub Actions ETL health monitor, and one-click CSV / JSON downloads.
 
 ---
 

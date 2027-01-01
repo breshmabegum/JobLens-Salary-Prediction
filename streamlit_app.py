@@ -17,6 +17,12 @@ import streamlit as st
 
 from live_jobs_fetcher import DEFAULT_FX_RATES, classify_region, fetch_all_live_jobs
 from portal_links import CITY_OPTIONS, FRESHNESS_OPTIONS, build_portal_links, build_portal_url_map
+from resume_matcher import (
+    compute_skill_gap,
+    extract_text_from_upload,
+    parse_resume_profile,
+    score_jobs_against_resume,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 MODELS_DIR = BASE_DIR / "models"
@@ -314,14 +320,282 @@ st.divider()
 # ---------------------------------------------------------------------------
 # Tabs
 # ---------------------------------------------------------------------------
-tab_live, tab_predict, tab_model, tab_pipeline = st.tabs(
+tab_resume, tab_live, tab_predict, tab_model, tab_pipeline = st.tabs(
     [
+        "📄 Resume Match & Apply",
         f"🇮🇳 Live Jobs ({selected_city})",
-        "💰 Live Salary Predictor (ML)",
+        "💰 Salary Predictor (ML)",
         "📈 Model Performance & Insights",
         "⚙️ Data Pipeline & Export",
     ]
 )
+
+# ======================== TAB 0: RESUME MATCH & APPLY =======================
+with tab_resume:
+    st.subheader(f"Upload Resume → Instant Matching Jobs & Direct Apply ({selected_city})")
+    st.caption(
+        "Your resume is parsed **strictly in memory** (never saved to any server) — instantly extracts your skills, "
+        "predicts your best-fit roles & ML salary, finds **matching live jobs**, highlights **missing skills**, "
+        f"and creates 1-click **LinkedIn / Naukri / Indeed / Foundit / Internshala** apply links for **{selected_city}**."
+    )
+
+    up_col, opt_col = st.columns([2, 1])
+    uploaded_resume = up_col.file_uploader(
+        "Upload your Resume (PDF, DOCX, or TXT)",
+        type=["pdf", "docx", "txt"],
+        key="resume_uploader",
+    )
+    with opt_col:
+        res_fresh = st.selectbox(
+            "Apply Links Posted Within",
+            list(FRESHNESS_OPTIONS.keys()),
+            index=1,
+            key="res_fresh",
+        )
+        res_mode = st.selectbox(
+            "Preferred Work Mode",
+            ["Any", "Remote", "Hybrid", "On-site"],
+            key="res_mode",
+        )
+        prefer_india_rank = st.checkbox(
+            "Boost India / Worldwide jobs in match score",
+            value=city_info["is_india"],
+            key="res_prefer_india",
+        )
+
+    resume_text = ""
+    parse_error = None
+    if uploaded_resume is not None:
+        resume_text, parse_error = extract_text_from_upload(
+            uploaded_resume.getvalue(), uploaded_resume.name
+        )
+        if parse_error:
+            st.error(parse_error)
+    else:
+        with st.expander("Or paste your resume / skills text quickly (no file needed)"):
+            resume_text = st.text_area(
+                "Paste resume text or skills",
+                placeholder="e.g. Python, SQL, Pandas, NumPy, Scikit-learn, Power BI, Tableau, Excel, Streamlit, RAG, Machine Learning, B.Tech CSE, Data Analyst Intern",
+                height=110,
+                key="resume_paste",
+            )
+
+    if resume_text.strip():
+        profile = parse_resume_profile(resume_text)
+        top_role = profile["top_role"]
+        top_roles = profile["top_roles"]
+        ext_skills = profile["skills"]
+
+        if not ext_skills:
+            st.warning(
+                "We read your resume, but didn't recognize standard tech/data skills. "
+                "Try adding keywords like `Python`, `SQL`, `Excel`, `Power BI`, `Java`, `React`, etc."
+            )
+        else:
+            # Estimate resume salary with the trained ML model
+            ml_role = top_role if top_role in model_meta["categories"]["job_title"] else "Data Analyst"
+            ml_edu = profile["education_level"] if profile["education_level"] in model_meta["categories"]["education_level"] else "Bachelor"
+            ml_loc = "India" if city_info["is_india"] else (
+                city_info["country"] if city_info["country"] in model_meta["categories"]["location"] else "Remote"
+            )
+            ml_row = pd.DataFrame(
+                [
+                    {
+                        "job_title": ml_role,
+                        "education_level": ml_edu,
+                        "industry": "Technology",
+                        "company_size": "Large",
+                        "location": ml_loc,
+                        "remote_work": "Yes" if res_mode == "Remote" else ("Hybrid" if res_mode == "Hybrid" else "No"),
+                        "experience_years": min(max(int(profile["experience_years"]), 0), 20),
+                        "skills_count": min(max(int(profile["skills_count"]), 1), 19),
+                        "certifications": min(max(int(profile["certifications"]), 0), 5),
+                    }
+                ]
+            )[model_meta["feature_cols"]]
+            res_pred_usd = float(hgb_model.predict(ml_row)[0])
+            res_pred_disp = res_pred_usd * float(city_info["salary_multiplier"]) if city_info["is_india"] else res_pred_usd
+
+            rk1, rk2, rk3, rk4 = st.columns(4)
+            rk1.metric("Detected Skills", f"{profile['skills_count']}")
+            rk2.metric("Best-Fit Role", top_role)
+            rk3.metric("Detected Exp / Edu", f"{profile['experience_years']} yrs · {profile['education_level']}")
+            rk4.metric(
+                f"Est. Salary ({selected_city})",
+                format_money(res_pred_disp, currency, fx_rates),
+                delta="ML estimate (display adj.)" if city_info["is_india"] else "ML estimate",
+            )
+
+            st.markdown("**Detected Resume Skills:** " + " · ".join(f"`{s}`" for s in ext_skills))
+
+            # 1) Personalized Direct Apply Table for Resume's Best-Fit Roles & Skills
+            st.markdown(f"### 🎯 Direct Apply for Your Resume in **{selected_city}**")
+            res_apply_rows: list[dict[str, Any]] = []
+            for r_info in profile["role_rankings"][:3]:
+                role_name = r_info["role"]
+                umap_r = build_portal_url_map(
+                    role_name, selected_city, int(profile["experience_years"]), res_mode, res_fresh
+                )
+                row_r: dict[str, Any] = {
+                    "Match Target": f"Role: {role_name}",
+                    "Fit": f"{r_info['fit_score']:.0f}%",
+                    "City": selected_city,
+                }
+                row_r.update(umap_r)
+                res_apply_rows.append(row_r)
+
+            for sk in profile["core_skills"][:6]:
+                q = f"{top_role} {sk}"
+                umap_s = build_portal_url_map(
+                    q, selected_city, int(profile["experience_years"]), res_mode, res_fresh
+                )
+                row_s: dict[str, Any] = {
+                    "Match Target": f"Skill: {sk}",
+                    "Fit": "On Resume",
+                    "City": selected_city,
+                }
+                row_s.update(umap_s)
+                res_apply_rows.append(row_s)
+
+            res_apply_df = pd.DataFrame(res_apply_rows)
+            if city_info["is_india"]:
+                r_pcols = [
+                    c for c in ["LinkedIn Jobs", "Naukri.com", "Indeed India", "Foundit (Monster)", "Internshala Jobs", "Google Jobs"]
+                    if c in res_apply_df.columns
+                ]
+                r_plabels = {
+                    "LinkedIn Jobs": "LinkedIn",
+                    "Naukri.com": "Naukri",
+                    "Indeed India": "Indeed",
+                    "Foundit (Monster)": "Foundit",
+                    "Internshala Jobs": "Internshala",
+                    "Google Jobs": "Google Jobs",
+                }
+            else:
+                r_pcols = [
+                    c for c in ["LinkedIn Jobs", "Indeed", "Glassdoor", "Wellfound", "Google Jobs"]
+                    if c in res_apply_df.columns
+                ]
+                r_plabels = {
+                    "LinkedIn Jobs": "LinkedIn",
+                    "Indeed": "Indeed",
+                    "Glassdoor": "Glassdoor",
+                    "Wellfound": "Wellfound",
+                    "Google Jobs": "Google Jobs",
+                }
+            r_cfg: dict[str, Any] = {
+                "Match Target": st.column_config.TextColumn("Role / Skill", width="medium"),
+                "Fit": st.column_config.TextColumn("Resume Fit", width="small"),
+                "City": st.column_config.TextColumn("Location", width="small"),
+            }
+            for pc in r_pcols:
+                r_cfg[pc] = st.column_config.LinkColumn(r_plabels[pc], display_text="Apply ↗")
+
+            st.dataframe(
+                res_apply_df[["Match Target", "Fit", "City"] + r_pcols],
+                use_container_width=True,
+                hide_index=True,
+                column_config=r_cfg,
+            )
+
+            # 2) Top Matched Live Jobs from API Feed
+            st.markdown("### 🔥 Best Matching Live Jobs (from API Feed)")
+            if not jobs_df.empty:
+                scored_df = score_jobs_against_resume(
+                    jobs_df, profile, prefer_india=prefer_india_rank
+                )
+                rf1, rf2 = st.columns([1.2, 2])
+                min_match = rf1.slider("Minimum Match %", 0, 90, 25, step=5, key="res_min_match")
+                only_india_match = rf2.checkbox("Show only India / Worldwide eligible live jobs", value=False, key="res_only_india")
+
+                show_match = scored_df[scored_df["match_score"] >= min_match].copy()
+                if only_india_match:
+                    show_match = show_match[
+                        show_match["region_group"].isin(["India / Hyderabad", "Remote (Worldwide / APAC)"])
+                    ]
+
+                if show_match.empty:
+                    st.info("No live API jobs above that threshold. Lower **Minimum Match %** or use the **Direct Apply** links above for Hyderabad!")
+                else:
+                    show_match = show_match.head(40).copy()
+                    show_match["Salary"] = show_match["salary_mid_usd"].apply(
+                        lambda v: format_money(v, currency, fx_rates) if pd.notna(v) else "Not disclosed"
+                    )
+                    show_match["city_apply_url"] = show_match["title"].apply(
+                        lambda t: build_portal_url_map(
+                            str(t), selected_city, int(profile["experience_years"]), res_mode, res_fresh
+                        ).get("LinkedIn Jobs", "")
+                    )
+                    st.dataframe(
+                        show_match[
+                            [
+                                "match_score",
+                                "title",
+                                "company",
+                                "region_group",
+                                "Salary",
+                                "matched_skills",
+                                "missing_skills",
+                                "url",
+                                "city_apply_url",
+                            ]
+                        ],
+                        use_container_width=True,
+                        hide_index=True,
+                        column_config={
+                            "match_score": st.column_config.ProgressColumn(
+                                "Match %", format="%.0f%%", min_value=0, max_value=100
+                            ),
+                            "title": "Job Title",
+                            "company": "Company",
+                            "region_group": "Region",
+                            "Salary": f"Est. ({currency})",
+                            "matched_skills": "Matched Skills ✅",
+                            "missing_skills": "Missing Skills",
+                            "url": st.column_config.LinkColumn("Direct", display_text="Apply ↗"),
+                            "city_apply_url": st.column_config.LinkColumn(
+                                f"In {selected_city}", display_text=f"{selected_city} ↗"
+                            ),
+                        },
+                    )
+
+                # 3) Live Market Skill-Gap Charts
+                st.markdown("### 📊 Your Skill-Gap Analysis vs Live Job Market")
+                have_df, miss_df = compute_skill_gap(jobs_df, profile, top_n=10)
+                sg1, sg2 = st.columns(2)
+                with sg1:
+                    st.markdown("#### ✅ High-Demand Skills You Already Have")
+                    if not have_df.empty:
+                        fig_have = px.bar(
+                            have_df.iloc[::-1],
+                            x="Live Jobs",
+                            y="Skill",
+                            orientation="h",
+                            color="Live Jobs",
+                            color_continuous_scale="Greens",
+                        )
+                        fig_have.update_layout(height=300, showlegend=False, coloraxis_showscale=False, margin=dict(l=10, r=10, t=10, b=10))
+                        st.plotly_chart(fig_have, use_container_width=True)
+                    else:
+                        st.info("No overlapping skills found yet.")
+
+                with sg2:
+                    st.markdown("#### 🚀 Top Missing Skills to Learn Next")
+                    if not miss_df.empty:
+                        fig_miss = px.bar(
+                            miss_df.iloc[::-1],
+                            x="Live Jobs",
+                            y="Skill",
+                            orientation="h",
+                            color="Live Jobs",
+                            color_continuous_scale="Oranges",
+                        )
+                        fig_miss.update_layout(height=300, showlegend=False, coloraxis_showscale=False, margin=dict(l=10, r=10, t=10, b=10))
+                        st.plotly_chart(fig_miss, use_container_width=True)
+                    else:
+                        st.success("Your resume already covers the top live skills!")
+    else:
+        st.info("👆 Upload your **PDF / DOCX / TXT** resume (or paste your skills above) to instantly see **matching live jobs**, **Match % scores**, **missing skills**, **ML salary estimate**, and **Hyderabad Direct Apply links**!")
 
 # =========================== TAB 1: LIVE JOB MARKET =========================
 with tab_live:

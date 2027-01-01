@@ -64,7 +64,7 @@ SKILL_PATTERNS: list[tuple[str, str]] = [
     ("Terraform", r"\bterraform\b|\biac\b"),
     ("CI/CD", r"\bci/cd\b|\bgithub actions\b|\bjenkins\b|\bgitlab\b"),
     ("Git", r"\bgit\b|\bgithub\b"),
-    ("JavaScript", r"\bjavascript\b|\bjs\b"),
+    ("JavaScript", r"\bjavascript\b|(?<!\.)\bjs\b"),
     ("TypeScript", r"\btypescript\b"),
     ("React", r"\breact\b|\bnext\.js\b|\bnextjs\b"),
     ("Node.js", r"\bnode\.?js\b|\bexpress\b"),
