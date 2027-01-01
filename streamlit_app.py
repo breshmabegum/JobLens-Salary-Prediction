@@ -1,44 +1,788 @@
-import streamlit as st
+"""JobLens Live: Real-Time Job Market Intelligence & ML Salary Prediction."""
+
+from __future__ import annotations
+
+import json
+import os
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+import joblib
+import numpy as np
 import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import streamlit as st
 
-st.set_page_config(page_title="JobLens Salary Prediction (50k)", layout="wide")
+from live_jobs_fetcher import DEFAULT_FX_RATES, fetch_all_live_jobs
 
-st.title("JobLens: Salary Prediction System")
-st.caption("Built by Reshma Begum | 50,000 Job Records | 9 Features | Linear Regression & HistGradientBoosting")
+BASE_DIR = Path(__file__).resolve().parent
+MODELS_DIR = BASE_DIR / "models"
+DATA_DIR = BASE_DIR / "data"
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Total Records", "50,000")
-c2.metric("Average Salary", "$145,735")
-c3.metric("Linear Regression R2", "0.9635")
-c4.metric("HistGradientBoosting R2", "0.9778")
+st.set_page_config(
+    page_title="JobLens Live | Real-Time Job Market & Salary Predictor",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-st.divider()
+st.markdown(
+    """
+    <style>
+    .live-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-right: 8px;
+    }
+    .badge-live {
+        background: rgba(16, 185, 129, 0.16);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .badge-snapshot {
+        background: rgba(245, 158, 11, 0.16);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .badge-info {
+        background: rgba(59, 130, 246, 0.14);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .small-muted {
+        color: #94a3b8;
+        font-size: 0.86rem;
+    }
+    div[data-testid="stMetric"] {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 12px;
+        padding: 12px 16px;
+        background: rgba(15, 23, 42, 0.04);
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
-tab1, tab2 = st.tabs(["Model Results", "Salary Stats"])
 
-with tab1:
-    st.subheader("Model Comparison (80:20 Train-Test Split)")
-    res_df = pd.DataFrame({
-        "Model": ["Linear Regression (One-Hot Encoding)", "HistGradientBoostingRegressor (Best)"],
-        "R2 Score": [0.9635, 0.9778],
-        "MAE ($)": [5387.63, 4368.99],
-        "RMSE ($)": [7041.80, 5494.32],
-    })
-    st.dataframe(res_df, use_container_width=True, hide_index=True)
-    st.bar_chart(res_df.set_index("Model")[["MAE ($)", "RMSE ($)"]])
-    st.success("HistGradientBoosting achieved 0.9778 R2 and reduced MAE to $4,369 on 50,000 job records.")
+# ---------------------------------------------------------------------------
+# Cached loaders
+# ---------------------------------------------------------------------------
+@st.cache_resource(show_spinner=False)
+def load_ml_artifacts() -> tuple[Any, Any, dict[str, Any]]:
+    hgb = joblib.load(MODELS_DIR / "model_hgb.joblib")
+    lr = joblib.load(MODELS_DIR / "model_lr.joblib")
+    meta = json.loads((MODELS_DIR / "model_metadata.json").read_text(encoding="utf-8"))
+    return hgb, lr, meta
 
-with tab2:
-    st.subheader("Dataset Salary Distribution (50,000 Rows)")
-    stats_df = pd.DataFrame({
-        "Metric": ["Minimum", "Median", "Mean", "Maximum"],
-        "Salary ($)": [38779, 143547, 145735, 325052],
-    })
-    st.dataframe(stats_df, use_container_width=True, hide_index=True)
-    st.write(
-        "**9 Features Used:** `job_title`, `experience_years`, `education_level`, `skills_count`, "
-        "`industry`, `company_size`, `location`, `remote_work`, `certifications`"
+
+def _get_secret(key: str) -> str | None:
+    try:
+        val = st.secrets.get(key)
+        if val:
+            return str(val)
+    except Exception:
+        pass
+    return os.getenv(key)
+
+
+def load_snapshot() -> tuple[pd.DataFrame, dict[str, Any]]:
+    snap_path = DATA_DIR / "live_jobs_snapshot.csv"
+    meta_path = DATA_DIR / "live_metadata.json"
+    fx_path = DATA_DIR / "fx_rates.json"
+
+    df = pd.DataFrame()
+    if snap_path.exists():
+        df = pd.read_csv(snap_path)
+        for col in ("salary_min_usd", "salary_max_usd", "salary_mid_usd"):
+            if col in df.columns:
+                df[col] = pd.to_numeric(df[col], errors="coerce")
+
+    meta: dict[str, Any] = {
+        "fetched_at_ist": "Snapshot unavailable",
+        "mode": "snapshot",
+        "total_jobs": len(df),
+        "jobs_with_salary": int(df["salary_mid_usd"].notna().sum()) if not df.empty else 0,
+        "sources": {},
+        "fx_rates": dict(DEFAULT_FX_RATES),
+        "fx_is_live": False,
+    }
+    if meta_path.exists():
+        try:
+            loaded = json.loads(meta_path.read_text(encoding="utf-8"))
+            meta.update(loaded)
+            meta["mode"] = "snapshot"
+        except Exception:
+            pass
+    if fx_path.exists() and not meta.get("fx_rates"):
+        try:
+            meta["fx_rates"] = json.loads(fx_path.read_text(encoding="utf-8")).get(
+                "rates", dict(DEFAULT_FX_RATES)
+            )
+        except Exception:
+            pass
+    return df, meta
+
+
+@st.cache_data(ttl=1800, show_spinner="Fetching live job postings from public APIs...")
+def load_live_jobs_cached(adzuna_id: str | None, adzuna_key: str | None) -> tuple[pd.DataFrame, dict[str, Any]]:
+    live_df, live_meta = fetch_all_live_jobs(
+        adzuna_app_id=adzuna_id,
+        adzuna_app_key=adzuna_key,
+    )
+    snap_df, snap_meta = load_snapshot()
+
+    if not live_df.empty:
+        # Merge live jobs with snapshot history so trend counts & salary coverage are rich
+        if not snap_df.empty:
+            merged = pd.concat([live_df, snap_df], ignore_index=True)
+            merged = merged.drop_duplicates(subset=["job_id"], keep="first").reset_index(drop=True)
+            live_meta["history_jobs"] = int(len(merged))
+            live_meta["live_only_jobs"] = int(len(live_df))
+            return merged, live_meta
+        live_meta["history_jobs"] = int(len(live_df))
+        live_meta["live_only_jobs"] = int(len(live_df))
+        return live_df, live_meta
+
+    # Graceful fallback to daily GitHub Actions snapshot
+    snap_meta["live_sources_attempt"] = live_meta.get("sources", {})
+    snap_meta["history_jobs"] = int(len(snap_df))
+    snap_meta["live_only_jobs"] = 0
+    return snap_df, snap_meta
+
+
+def format_money(amount_usd: float | None, currency: str, fx_rates: dict[str, float]) -> str:
+    if amount_usd is None or pd.isna(amount_usd):
+        return "N/A"
+    if currency == "INR":
+        inr = float(amount_usd) * float(fx_rates.get("INR", 84.5))
+        if inr >= 10_000_000:
+            return f"₹{inr / 10_000_000:.2f} Cr"
+        return f"₹{inr / 100_000:.1f} LPA"
+    return f"${float(amount_usd):,.0f}"
+
+
+def convert_amount(amount_usd: float, currency: str, fx_rates: dict[str, float]) -> float:
+    if currency == "INR":
+        return float(amount_usd) * float(fx_rates.get("INR", 84.5)) / 100_000  # LPA
+    return float(amount_usd)
+
+
+def currency_unit_label(currency: str) -> str:
+    return "Salary (INR LPA)" if currency == "INR" else "Salary (USD / year)"
+
+
+def extract_skill_counts(df: pd.DataFrame) -> pd.DataFrame:
+    counter: Counter[str] = Counter()
+    if "skills" not in df.columns or df.empty:
+        return pd.DataFrame(columns=["Skill", "Job Count"])
+    for val in df["skills"].dropna().astype(str):
+        for item in val.split(","):
+            s = item.strip()
+            if s:
+                counter[s] += 1
+    if not counter:
+        return pd.DataFrame(columns=["Skill", "Job Count"])
+    rows = [{"Skill": k, "Job Count": v} for k, v in counter.most_common(15)]
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------------------
+# Load models & live data
+# ---------------------------------------------------------------------------
+try:
+    hgb_model, lr_model, model_meta = load_ml_artifacts()
+except Exception as exc:
+    st.error(f"Could not load ML model artifacts from `models/`: {exc}")
+    st.stop()
+
+adzuna_id = _get_secret("ADZUNA_APP_ID")
+adzuna_key = _get_secret("ADZUNA_APP_KEY")
+
+with st.sidebar:
+    st.markdown("## 📊 JobLens Live")
+    st.caption("Real-Time Job Market Intelligence & ML Salary Predictor")
+    st.divider()
+
+    currency = st.radio(
+        "Display Currency",
+        options=["USD", "INR"],
+        format_func=lambda c: "USD ($) / year" if c == "USD" else "INR (₹) / LPA (Live FX)",
+        horizontal=True,
     )
 
+    if st.button("🔄 Refresh Live Data Now", use_container_width=True, type="primary"):
+        load_live_jobs_cached.clear()
+        st.rerun()
+
+    st.caption("Live feeds auto-refresh every 30 min & daily via GitHub Actions.")
+    st.divider()
+
+jobs_df, live_meta = load_live_jobs_cached(adzuna_id, adzuna_key)
+fx_rates = live_meta.get("fx_rates", DEFAULT_FX_RATES)
+inr_rate = float(fx_rates.get("INR", 84.5))
+is_live = live_meta.get("mode") == "live"
+
+with st.sidebar:
+    st.markdown("### 📡 Live Data Health")
+    badge_txt = "LIVE APIs Active" if is_live else "Daily Snapshot Fallback"
+    st.success(badge_txt) if is_live else st.warning(badge_txt)
+    st.write(f"**Updated:** {live_meta.get('fetched_at_ist', 'N/A')}")
+    fx_status = "Live FX" if live_meta.get("fx_is_live") else "Cached FX"
+    st.write(f"**FX Rate:** 1 USD = ₹{inr_rate:.2f} ({fx_status})")
+
+    sources_info = live_meta.get("sources", {})
+    for src_name, info in sources_info.items():
+        icon = "🟢" if info.get("ok") else "🔴"
+        st.write(f"{icon} **{src_name}**: {info.get('count', 0)} jobs")
+
+    if not adzuna_id:
+        st.caption("💡 Optional: Add `ADZUNA_APP_ID` & `ADZUNA_APP_KEY` in Secrets for India/US salary listings.")
+
+    st.divider()
+    st.markdown(
+        "Built by **Reshma Begum**  \n"
+        "[GitHub](https://github.com/breshmabegum/JobLens-Salary-Prediction) · "
+        "[LinkedIn](https://linkedin.com/in/reshma-begum-)"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Hero header
+# ---------------------------------------------------------------------------
+st.title("JobLens Live: Real-Time Job Market & Salary Predictor")
+
+badge_html = (
+    '<span class="live-badge badge-live">● LIVE DATA CONNECTED</span>'
+    if is_live
+    else '<span class="live-badge badge-snapshot">● DAILY SNAPSHOT ACTIVE</span>'
+)
+fx_badge = f'<span class="live-badge badge-info">1 USD = ₹{inr_rate:.2f}</span>'
+time_badge = f'<span class="small-muted">Last synced: {live_meta.get("fetched_at_ist", "N/A")} · Auto-updated daily via GitHub Actions</span>'
+st.markdown(f"{badge_html}{fx_badge}{time_badge}", unsafe_allow_html=True)
+
+hgb_metrics = model_meta["models"]["hist_gradient_boosting"]
+lr_metrics = model_meta["models"]["linear_regression"]
+
+total_jobs_kpi = len(jobs_df)
+sal_jobs_kpi = int(jobs_df["salary_mid_usd"].notna().sum()) if not jobs_df.empty else 0
+remote_pct = (
+    float((jobs_df["remote"].astype(str).str.lower() == "yes").mean() * 100)
+    if not jobs_df.empty
+    else 0.0
+)
+
+k1, k2, k3, k4 = st.columns(4)
+k1.metric(
+    "Live Job Postings",
+    f"{total_jobs_kpi:,}",
+    delta=f"{live_meta.get('live_only_jobs', 0)} fetched live",
+)
+k2.metric(
+    "With Disclosed Salary",
+    f"{sal_jobs_kpi:,}",
+    delta=f"{(sal_jobs_kpi / total_jobs_kpi * 100):.0f}% coverage" if total_jobs_kpi else "0%",
+)
+k3.metric("Remote Roles", f"{remote_pct:.0f}%")
+k4.metric(
+    "ML Model R² (HGB)",
+    f"{hgb_metrics['r2']:.4f}",
+    delta=f"{model_meta['rows_total']:,} train/test rows",
+)
+
 st.divider()
-st.markdown("Source Code: [GitHub - breshmabegum/JobLens-Salary-Prediction](https://github.com/breshmabegum/JobLens-Salary-Prediction)")
+
+# ---------------------------------------------------------------------------
+# Tabs
+# ---------------------------------------------------------------------------
+tab_live, tab_predict, tab_model, tab_pipeline = st.tabs(
+    [
+        "🌐 Live Job Market",
+        "💰 Live Salary Predictor (ML)",
+        "📈 Model Performance & Insights",
+        "⚙️ Data Pipeline & Export",
+    ]
+)
+
+# =========================== TAB 1: LIVE JOB MARKET =========================
+with tab_live:
+    if jobs_df.empty:
+        st.warning("No live job postings available right now. Click **Refresh Live Data Now** in the sidebar.")
+    else:
+        f1, f2, f3, f4 = st.columns([2, 1.3, 1.2, 1])
+        keyword = f1.text_input("Search title, company, or skill", placeholder="e.g. Python, Data Analyst, AI")
+        role_opts = ["All Roles"] + sorted(jobs_df["role_category"].dropna().unique().tolist())
+        sel_role = f2.selectbox("Role Category", role_opts)
+        src_opts = ["All Sources"] + sorted(jobs_df["source"].dropna().unique().tolist())
+        sel_source = f3.selectbox("Source", src_opts)
+        only_sal = f4.checkbox("Salary disclosed only", value=False)
+
+        f5, f6 = st.columns([2, 1])
+        loc_keyword = f5.text_input("Filter by location", placeholder="e.g. Worldwide, USA, Europe, India, Remote")
+        only_remote = f6.checkbox("Remote only", value=False)
+
+        fdf = jobs_df.copy()
+        if keyword.strip():
+            kw = keyword.strip().lower()
+            mask = (
+                fdf["title"].fillna("").str.lower().str.contains(kw, regex=False)
+                | fdf["company"].fillna("").str.lower().str.contains(kw, regex=False)
+                | fdf["skills"].fillna("").str.lower().str.contains(kw, regex=False)
+            )
+            fdf = fdf[mask]
+        if sel_role != "All Roles":
+            fdf = fdf[fdf["role_category"] == sel_role]
+        if sel_source != "All Sources":
+            fdf = fdf[fdf["source"] == sel_source]
+        if loc_keyword.strip():
+            fdf = fdf[fdf["location"].fillna("").str.lower().str.contains(loc_keyword.strip().lower(), regex=False)]
+        if only_remote:
+            fdf = fdf[fdf["remote"].astype(str).str.lower() == "yes"]
+        if only_sal:
+            fdf = fdf[fdf["salary_mid_usd"].notna()]
+
+        skill_df = extract_skill_counts(fdf)
+        sal_series = fdf["salary_mid_usd"].dropna()
+        med_sal_str = format_money(float(sal_series.median()), currency, fx_rates) if not sal_series.empty else "N/A"
+        top_company = (
+            fdf["company"].dropna().value_counts().index[0]
+            if not fdf["company"].dropna().empty
+            else "N/A"
+        )
+        top_skill = skill_df.iloc[0]["Skill"] if not skill_df.empty else "N/A"
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Filtered Live Jobs", f"{len(fdf):,}")
+        m2.metric("Median Disclosed Salary", med_sal_str)
+        m3.metric("Top Hiring Company", str(top_company)[:24])
+        m4.metric("Top In-Demand Skill", top_skill)
+
+        ch1, ch2 = st.columns(2)
+        with ch1:
+            st.subheader("Top In-Demand Skills (Live)")
+            if not skill_df.empty:
+                fig_skills = px.bar(
+                    skill_df.head(12).iloc[::-1],
+                    x="Job Count",
+                    y="Skill",
+                    orientation="h",
+                    color="Job Count",
+                    color_continuous_scale="Tealgrn",
+                )
+                fig_skills.update_layout(height=360, showlegend=False, coloraxis_showscale=False, margin=dict(l=10, r=10, t=20, b=10))
+                st.plotly_chart(fig_skills, use_container_width=True)
+            else:
+                st.info("No skills detected in current filtered subset.")
+
+        with ch2:
+            st.subheader("Live Postings by Role Category")
+            role_counts = fdf["role_category"].value_counts().head(10).reset_index()
+            role_counts.columns = ["Role", "Jobs"]
+            if not role_counts.empty:
+                fig_roles = px.bar(
+                    role_counts.iloc[::-1],
+                    x="Jobs",
+                    y="Role",
+                    orientation="h",
+                    color="Jobs",
+                    color_continuous_scale="Blues",
+                )
+                fig_roles.update_layout(height=360, showlegend=False, coloraxis_showscale=False, margin=dict(l=10, r=10, t=20, b=10))
+                st.plotly_chart(fig_roles, use_container_width=True)
+            else:
+                st.info("No matching roles found.")
+
+        ch3, ch4 = st.columns(2)
+        with ch3:
+            st.subheader(f"Disclosed Live Salaries ({currency})")
+            sal_df = fdf[fdf["salary_mid_usd"].notna()].copy()
+            if not sal_df.empty:
+                sal_df["salary_display"] = sal_df["salary_mid_usd"].apply(
+                    lambda v: convert_amount(v, currency, fx_rates)
+                )
+                fig_sal = px.box(
+                    sal_df,
+                    x="role_category",
+                    y="salary_display",
+                    color="source",
+                    points="all",
+                    labels={"role_category": "Role Category", "salary_display": currency_unit_label(currency)},
+                )
+                fig_sal.update_layout(height=340, xaxis_tickangle=-25, margin=dict(l=10, r=10, t=20, b=10))
+                st.plotly_chart(fig_sal, use_container_width=True)
+            else:
+                st.info("No disclosed salary postings in the current filter. Uncheck filters to see live salary ranges.")
+
+        with ch4:
+            st.subheader("Live Source Breakdown")
+            src_counts = fdf["source"].value_counts().reset_index()
+            src_counts.columns = ["Source", "Jobs"]
+            if not src_counts.empty:
+                fig_src = px.pie(src_counts, names="Source", values="Jobs", hole=0.52)
+                fig_src.update_layout(height=340, margin=dict(l=10, r=10, t=20, b=10))
+                st.plotly_chart(fig_src, use_container_width=True)
+
+        st.subheader(f"Live Job Listings ({len(fdf):,} matches)")
+        display_df = fdf.sort_values(by=["published_at"], ascending=False).head(100).copy()
+        display_df["Salary"] = display_df["salary_mid_usd"].apply(
+            lambda v: format_money(v, currency, fx_rates) if pd.notna(v) else "Not disclosed"
+        )
+        show_cols = [
+            "published_at",
+            "source",
+            "title",
+            "company",
+            "role_category",
+            "location",
+            "remote",
+            "Salary",
+            "skills",
+            "url",
+        ]
+        st.dataframe(
+            display_df[show_cols],
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "published_at": "Posted",
+                "source": "Source",
+                "title": "Job Title",
+                "company": "Company",
+                "role_category": "Role Category",
+                "location": "Location",
+                "remote": "Remote",
+                "Salary": f"Est. Annual ({currency})",
+                "skills": "Detected Skills",
+                "url": st.column_config.LinkColumn("Apply", display_text="Open ↗"),
+            },
+        )
+
+
+# ======================= TAB 2: LIVE ML PREDICTOR ===========================
+with tab_predict:
+    st.subheader("Predict Your Market Salary (Live ML Inference)")
+    st.caption(
+        f"Powered by HistGradientBoostingRegressor (R² = {hgb_metrics['r2']:.4f}) & Linear Regression "
+        f"trained on {model_meta['rows_total']:,} job records across 9 features."
+    )
+
+    cats = model_meta["categories"]
+    num_rng = model_meta["numeric_ranges"]
+
+    c_left, c_right = st.columns([1.05, 1.15], gap="large")
+    with c_left:
+        st.markdown("#### Candidate & Role Profile")
+        r1, r2 = st.columns(2)
+        job_title = r1.selectbox("Job Title", cats["job_title"], index=cats["job_title"].index("Data Scientist") if "Data Scientist" in cats["job_title"] else 0)
+        education_level = r2.selectbox("Education Level", cats["education_level"], index=cats["education_level"].index("Bachelor") if "Bachelor" in cats["education_level"] else 0)
+
+        r3, r4 = st.columns(2)
+        location = r3.selectbox("Location", cats["location"], index=cats["location"].index("India") if "India" in cats["location"] else 0)
+        remote_work = r4.selectbox("Work Mode (Remote)", cats["remote_work"])
+
+        r5, r6 = st.columns(2)
+        industry = r5.selectbox("Industry", cats["industry"], index=cats["industry"].index("Technology") if "Technology" in cats["industry"] else 0)
+        company_size = r6.selectbox("Company Size", cats["company_size"], index=cats["company_size"].index("Large") if "Large" in cats["company_size"] else 0)
+
+        experience_years = st.slider(
+            "Experience (Years)",
+            min_value=int(num_rng["experience_years"]["min"]),
+            max_value=int(num_rng["experience_years"]["max"]),
+            value=2,
+        )
+        skills_count = st.slider(
+            "Technical Skills Count",
+            min_value=int(num_rng["skills_count"]["min"]),
+            max_value=int(num_rng["skills_count"]["max"]),
+            value=8,
+        )
+        certifications = st.slider(
+            "Certifications",
+            min_value=int(num_rng["certifications"]["min"]),
+            max_value=int(num_rng["certifications"]["max"]),
+            value=2,
+        )
+
+    input_row = pd.DataFrame(
+        [
+            {
+                "job_title": job_title,
+                "education_level": education_level,
+                "industry": industry,
+                "company_size": company_size,
+                "location": location,
+                "remote_work": remote_work,
+                "experience_years": experience_years,
+                "skills_count": skills_count,
+                "certifications": certifications,
+            }
+        ]
+    )[model_meta["feature_cols"]]
+
+    pred_hgb_usd = float(hgb_model.predict(input_row)[0])
+    pred_lr_usd = float(lr_model.predict(input_row)[0])
+    low_usd = max(0.0, pred_hgb_usd + float(hgb_metrics.get("p10_residual", -hgb_metrics["mae"])))
+    high_usd = pred_hgb_usd + float(hgb_metrics.get("p90_residual", hgb_metrics["mae"]))
+
+    with c_right:
+        st.markdown("#### Predicted Compensation")
+        p1, p2 = st.columns(2)
+        p1.metric(
+            "HistGradientBoosting (Best)",
+            format_money(pred_hgb_usd, currency, fx_rates),
+            delta=f"Alt: {format_money(pred_hgb_usd, 'INR' if currency == 'USD' else 'USD', fx_rates)}",
+        )
+        p2.metric(
+            "Linear Regression Baseline",
+            format_money(pred_lr_usd, currency, fx_rates),
+            delta=f"Diff: {format_money(abs(pred_hgb_usd - pred_lr_usd), currency, fx_rates)}",
+            delta_color="off",
+        )
+        st.info(
+            f"**Calibrated 80% Expected Range:** "
+            f"{format_money(low_usd, currency, fx_rates)} – {format_money(high_usd, currency, fx_rates)} "
+            f"(± residual P10/P90 from held-out {model_meta['rows_test']:,}-row test set)"
+        )
+
+        # Experience curve what-if simulation
+        st.markdown("#### What-If Salary Growth by Experience")
+        exp_range = list(range(0, 21))
+        curve_df = pd.concat([input_row] * len(exp_range), ignore_index=True)
+        curve_df["experience_years"] = exp_range
+        curve_hgb = hgb_model.predict(curve_df)
+        curve_plot = pd.DataFrame(
+            {
+                "Experience (Years)": exp_range,
+                "Predicted": [convert_amount(v, currency, fx_rates) for v in curve_hgb],
+            }
+        )
+        fig_curve = px.line(
+            curve_plot,
+            x="Experience (Years)",
+            y="Predicted",
+            markers=True,
+            labels={"Predicted": currency_unit_label(currency)},
+        )
+        fig_curve.add_vline(
+            x=experience_years,
+            line_dash="dash",
+            line_color="#10b981",
+            annotation_text=f"You ({experience_years} yrs)",
+        )
+        fig_curve.update_layout(height=280, margin=dict(l=10, r=10, t=20, b=10))
+        st.plotly_chart(fig_curve, use_container_width=True)
+
+    st.divider()
+    st.markdown(f"#### ML Prediction vs Live Market Postings — `{job_title}`")
+    matching_live = (
+        jobs_df[jobs_df["role_category"] == job_title].copy() if not jobs_df.empty else pd.DataFrame()
+    )
+    matching_sal = matching_live[matching_live["salary_mid_usd"].notna()] if not matching_live.empty else pd.DataFrame()
+
+    if not matching_sal.empty:
+        live_med = float(matching_sal["salary_mid_usd"].median())
+        gap_pct = (pred_hgb_usd - live_med) / live_med * 100
+        cm1, cm2, cm3 = st.columns(3)
+        cm1.metric("ML Model Estimate", format_money(pred_hgb_usd, currency, fx_rates))
+        cm2.metric(
+            "Live Market Median",
+            format_money(live_med, currency, fx_rates),
+            delta=f"{len(matching_sal)} live salary postings",
+        )
+        cm3.metric("Model vs Live Market", f"{gap_pct:+.1f}%")
+    else:
+        st.caption(
+            f"Showing {len(matching_live)} live postings matching **{job_title}** "
+            "(remote APIs do not always disclose salary for every listing)."
+        )
+
+    if not matching_live.empty:
+        comp_show = matching_live.head(10).copy()
+        comp_show["Salary"] = comp_show["salary_mid_usd"].apply(
+            lambda v: format_money(v, currency, fx_rates) if pd.notna(v) else "Not disclosed"
+        )
+        st.dataframe(
+            comp_show[["title", "company", "location", "source", "Salary", "skills", "url"]],
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                "title": "Live Job Title",
+                "company": "Company",
+                "location": "Location",
+                "source": "Source",
+                "Salary": f"Disclosed ({currency})",
+                "skills": "Skills",
+                "url": st.column_config.LinkColumn("Apply", display_text="Open ↗"),
+            },
+        )
+
+
+# ==================== TAB 3: MODEL PERFORMANCE & INSIGHTS ===================
+with tab_model:
+    st.subheader("Model Evaluation (Computed on Held-Out Test Set)")
+    st.caption(
+        f"Dataset: {model_meta['dataset_source']} · {model_meta['rows_total']:,} rows "
+        f"(Train: {model_meta['rows_train']:,} | Test: {model_meta['rows_test']:,}) · "
+        f"Trained: {model_meta['trained_at_utc'][:10]}"
+    )
+
+    comp_df = pd.DataFrame(
+        [
+            {
+                "Model": lr_metrics["name"],
+                "R² Score": lr_metrics["r2"],
+                "MAE (USD)": lr_metrics["mae"],
+                "RMSE (USD)": lr_metrics["rmse"],
+                "MAPE (%)": lr_metrics["mape"],
+            },
+            {
+                "Model": hgb_metrics["name"] + " (Best)",
+                "R² Score": hgb_metrics["r2"],
+                "MAE (USD)": hgb_metrics["mae"],
+                "RMSE (USD)": hgb_metrics["rmse"],
+                "MAPE (%)": hgb_metrics["mape"],
+            },
+        ]
+    )
+    st.dataframe(comp_df, use_container_width=True, hide_index=True)
+
+    mc1, mc2 = st.columns(2)
+    with mc1:
+        st.subheader("Permutation Feature Importance (R² Drop)")
+        imp_df = pd.DataFrame(model_meta["feature_importance"]).iloc[::-1]
+        fig_imp = px.bar(
+            imp_df,
+            x="importance_pct",
+            y="feature",
+            orientation="h",
+            text="importance_pct",
+            color="importance_pct",
+            color_continuous_scale="Viridis",
+            labels={"importance_pct": "Relative Importance (%)", "feature": "Feature"},
+        )
+        fig_imp.update_traces(texttemplate="%{text:.1f}%", textposition="outside")
+        fig_imp.update_layout(height=380, showlegend=False, coloraxis_showscale=False, margin=dict(l=10, r=30, t=20, b=10))
+        st.plotly_chart(fig_imp, use_container_width=True)
+
+    with mc2:
+        st.subheader("Actual vs Predicted Salaries (Test Sample)")
+        avp_df = pd.DataFrame(model_meta["actual_vs_pred_sample"])
+        avp_df["actual_disp"] = avp_df["actual"].apply(lambda v: convert_amount(v, currency, fx_rates))
+        avp_df["pred_disp"] = avp_df["hgb_pred"].apply(lambda v: convert_amount(v, currency, fx_rates))
+        min_v = min(avp_df["actual_disp"].min(), avp_df["pred_disp"].min())
+        max_v = max(avp_df["actual_disp"].max(), avp_df["pred_disp"].max())
+        fig_avp = px.scatter(
+            avp_df,
+            x="actual_disp",
+            y="pred_disp",
+            color="role",
+            opacity=0.7,
+            hover_data=["role", "location"],
+            labels={
+                "actual_disp": f"Actual {currency_unit_label(currency)}",
+                "pred_disp": f"Predicted {currency_unit_label(currency)}",
+            },
+        )
+        fig_avp.add_trace(
+            go.Scatter(
+                x=[min_v, max_v],
+                y=[min_v, max_v],
+                mode="lines",
+                name="Ideal (y = x)",
+                line=dict(color="#10b981", dash="dash"),
+            )
+        )
+        fig_avp.update_layout(height=380, margin=dict(l=10, r=10, t=20, b=10))
+        st.plotly_chart(fig_avp, use_container_width=True)
+
+    st.subheader("250k Dataset Benchmark Explorer")
+    bench_map = {
+        "By Job Title": "by_job_title",
+        "By Location": "by_location",
+        "By Education Level": "by_education",
+        "By Industry": "by_industry",
+        "By Company Size": "by_company_size",
+        "By Remote Work": "by_remote_work",
+    }
+    sel_bench = st.selectbox("Group salaries by", list(bench_map.keys()))
+    bdf = pd.DataFrame(model_meta["benchmarks"][bench_map[sel_bench]])
+    bdf["mean_disp"] = bdf["mean"].apply(lambda v: convert_amount(v, currency, fx_rates))
+    bdf["median_disp"] = bdf["median"].apply(lambda v: convert_amount(v, currency, fx_rates))
+    fig_bench = px.bar(
+        bdf.sort_values("mean_disp"),
+        x="mean_disp",
+        y="label",
+        orientation="h",
+        color="mean_disp",
+        color_continuous_scale="Teal",
+        hover_data=["count", "median_disp"],
+        labels={"mean_disp": f"Mean {currency_unit_label(currency)}", "label": sel_bench.replace("By ", "")},
+    )
+    fig_bench.update_layout(height=360, showlegend=False, coloraxis_showscale=False, margin=dict(l=10, r=10, t=20, b=10))
+    st.plotly_chart(fig_bench, use_container_width=True)
+
+
+# ==================== TAB 4: DATA PIPELINE & EXPORT =========================
+with tab_pipeline:
+    st.subheader("Automated Live Data Architecture")
+    st.markdown(
+        """
+        **JobLens Live** combines real-time API ingestion, automated daily GitHub Actions ETL,
+        and a trained 250,000-row Scikit-learn ML pipeline:
+
+        1. **Real-Time API Layer (`live_jobs_fetcher.py`):** Pulls live job postings from **Remotive**, **Jobicy**,
+           and **Arbeitnow** (zero API key required), plus live USD exchange rates from **Open ER-API**.
+        2. **Automated Daily ETL (`.github/workflows/update_live_data.yml`):** Runs automatically every day at
+           `03:30 UTC (09:00 IST)` — deduplicates new postings, updates `data/live_jobs_snapshot.csv`, and commits back to GitHub.
+        3. **Graceful Fallback:** If any live API is slow or rate-limited, the app seamlessly uses the latest verified snapshot.
+        4. **Production ML Inference (`models/model_hgb.joblib`):** Pre-trained `ColumnTransformer` + `HistGradientBoostingRegressor`
+           pipeline serves instant predictions without retraining on every page load.
+        5. **Optional Adzuna India/US Extension:** Set `ADZUNA_APP_ID` and `ADZUNA_APP_KEY` in Streamlit Cloud Secrets
+           to automatically unlock live India & US salary listings too.
+        """
+    )
+
+    st.subheader("API Source Status")
+    src_rows = []
+    for name, info in live_meta.get("sources", {}).items():
+        src_rows.append(
+            {
+                "Source": name,
+                "Status": "Healthy" if info.get("ok") else "Error / Fallback",
+                "Jobs Fetched": info.get("count", 0),
+                "Notes": info.get("error") or "OK",
+            }
+        )
+    if src_rows:
+        st.dataframe(pd.DataFrame(src_rows), use_container_width=True, hide_index=True)
+
+    d1, d2 = st.columns(2)
+    with d1:
+        if not jobs_df.empty:
+            st.download_button(
+                "⬇️ Download Live Jobs Snapshot (CSV)",
+                data=jobs_df.to_csv(index=False).encode("utf-8"),
+                file_name="joblens_live_jobs.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+    with d2:
+        st.download_button(
+            "⬇️ Download ML Model Metadata (JSON)",
+            data=json.dumps(model_meta, indent=2).encode("utf-8"),
+            file_name="joblens_model_metadata.json",
+            mime="application/json",
+            use_container_width=True,
+        )
+
+st.divider()
+st.caption(
+    "JobLens Live · Built by Reshma Begum · "
+    "Source: https://github.com/breshmabegum/JobLens-Salary-Prediction · "
+    "Live APIs: Remotive, Jobicy, Arbeitnow, Open ER-API · ML Dataset: Kaggle (hosan707)"
+)

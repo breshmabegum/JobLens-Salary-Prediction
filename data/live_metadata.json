@@ -1,0 +1,39 @@
+{
+  "fetched_at_utc": "2027-01-01T09:03:31.356459+00:00",
+  "fetched_at_ist": "2027-01-01 14:33 IST",
+  "mode": "live",
+  "total_jobs": 440,
+  "jobs_with_salary": 10,
+  "sources": {
+    "Remotive": {
+      "ok": true,
+      "count": 9,
+      "error": null
+    },
+    "Jobicy": {
+      "ok": true,
+      "count": 131,
+      "error": null
+    },
+    "Arbeitnow": {
+      "ok": true,
+      "count": 300,
+      "error": null
+    }
+  },
+  "fx_rates": {
+    "USD": 1.0,
+    "INR": 93.627083,
+    "EUR": 0.945885,
+    "GBP": 0.787727,
+    "CAD": 1.444155,
+    "AUD": 1.543339,
+    "SGD": 1.30322,
+    "SEK": 10.622289,
+    "CHF": 0.872463
+  },
+  "fx_updated": "Fri, 01 Jan 2027 00:02:31 +0000",
+  "fx_is_live": true,
+  "snapshot_total_jobs": 440,
+  "snapshot_jobs_with_salary": 10
+}

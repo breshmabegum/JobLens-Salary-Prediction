@@ -1,0 +1,3665 @@
+{
+  "trained_at_utc": "2027-01-01T09:01:19.621279+00:00",
+  "sklearn_version": "1.7.2",
+  "dataset_source": "Kaggle - Job Salary Prediction Dataset (hosan707)",
+  "rows_total": 250000,
+  "rows_train": 200000,
+  "rows_test": 50000,
+  "feature_cols": [
+    "job_title",
+    "education_level",
+    "industry",
+    "company_size",
+    "location",
+    "remote_work",
+    "experience_years",
+    "skills_count",
+    "certifications"
+  ],
+  "cat_cols": [
+    "job_title",
+    "education_level",
+    "industry",
+    "company_size",
+    "location",
+    "remote_work"
+  ],
+  "num_cols": [
+    "experience_years",
+    "skills_count",
+    "certifications"
+  ],
+  "categories": {
+    "job_title": [
+      "AI Engineer",
+      "Backend Developer",
+      "Business Analyst",
+      "Cloud Engineer",
+      "Cybersecurity Analyst",
+      "Data Analyst",
+      "Data Scientist",
+      "DevOps Engineer",
+      "Frontend Developer",
+      "Machine Learning Engineer",
+      "Product Manager",
+      "Software Engineer"
+    ],
+    "education_level": [
+      "Bachelor",
+      "Diploma",
+      "High School",
+      "Master",
+      "PhD"
+    ],
+    "industry": [
+      "Consulting",
+      "Education",
+      "Finance",
+      "Government",
+      "Healthcare",
+      "Manufacturing",
+      "Media",
+      "Retail",
+      "Technology",
+      "Telecom"
+    ],
+    "company_size": [
+      "Enterprise",
+      "Large",
+      "Medium",
+      "Small",
+      "Startup"
+    ],
+    "location": [
+      "Australia",
+      "Canada",
+      "Germany",
+      "India",
+      "Netherlands",
+      "Remote",
+      "Singapore",
+      "Sweden",
+      "UK",
+      "USA"
+    ],
+    "remote_work": [
+      "Hybrid",
+      "No",
+      "Yes"
+    ]
+  },
+  "numeric_ranges": {
+    "experience_years": {
+      "min": 0,
+      "max": 20,
+      "median": 10,
+      "mean": 10.01
+    },
+    "skills_count": {
+      "min": 1,
+      "max": 19,
+      "median": 10,
+      "mean": 10.0
+    },
+    "certifications": {
+      "min": 0,
+      "max": 5,
+      "median": 2,
+      "mean": 2.49
+    }
+  },
+  "salary_stats": {
+    "min": 31867.0,
+    "p25": 119358.0,
+    "median": 143453.0,
+    "mean": 145718.0,
+    "p75": 169492.0,
+    "max": 333046.0,
+    "std": 37408.0
+  },
+  "models": {
+    "hist_gradient_boosting": {
+      "name": "HistGradientBoostingRegressor",
+      "r2": 0.9805,
+      "mae": 4154.68,
+      "rmse": 5204.88,
+      "mape": 3.06,
+      "p10_residual": -6666.96,
+      "p90_residual": 6718.27,
+      "is_best": true
+    },
+    "linear_regression": {
+      "name": "LinearRegression (One-Hot Encoding)",
+      "r2": 0.9635,
+      "mae": 5436.1,
+      "rmse": 7125.52,
+      "mape": 4.14,
+      "is_best": false
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "location",
+      "importance_r2": 0.6993,
+      "importance_pct": 34.27
+    },
+    {
+      "feature": "experience_years",
+      "importance_r2": 0.3999,
+      "importance_pct": 19.59
+    },
+    {
+      "feature": "company_size",
+      "importance_r2": 0.3499,
+      "importance_pct": 17.15
+    },
+    {
+      "feature": "job_title",
+      "importance_r2": 0.342,
+      "importance_pct": 16.76
+    },
+    {
+      "feature": "education_level",
+      "importance_r2": 0.196,
+      "importance_pct": 9.61
+    },
+    {
+      "feature": "skills_count",
+      "importance_r2": 0.0334,
+      "importance_pct": 1.64
+    },
+    {
+      "feature": "certifications",
+      "importance_r2": 0.0109,
+      "importance_pct": 0.54
+    },
+    {
+      "feature": "remote_work",
+      "importance_r2": 0.0093,
+      "importance_pct": 0.46
+    },
+    {
+      "feature": "industry",
+      "importance_r2": -0.0,
+      "importance_pct": -0.0
+    }
+  ],
+  "benchmarks": {
+    "by_job_title": [
+      {
+        "label": "AI Engineer",
+        "count": 20945,
+        "min": 66371.0,
+        "p25": 147656.0,
+        "median": 171674.0,
+        "mean": 173498.0,
+        "p75": 197491.0,
+        "max": 333046.0
+      },
+      {
+        "label": "Machine Learning Engineer",
+        "count": 20677,
+        "min": 59925.0,
+        "p25": 138044.0,
+        "median": 160933.0,
+        "mean": 163023.0,
+        "p75": 186460.0,
+        "max": 317377.0
+      },
+      {
+        "label": "Product Manager",
+        "count": 20950,
+        "min": 59796.0,
+        "p25": 133201.0,
+        "median": 155656.0,
+        "mean": 157595.0,
+        "p75": 180142.0,
+        "max": 301294.0
+      },
+      {
+        "label": "Cloud Engineer",
+        "count": 20686,
+        "min": 45030.0,
+        "p25": 127965.0,
+        "median": 150005.0,
+        "mean": 152103.0,
+        "p75": 174456.0,
+        "max": 292855.0
+      },
+      {
+        "label": "DevOps Engineer",
+        "count": 20889,
+        "min": 54985.0,
+        "p25": 125860.0,
+        "median": 148021.0,
+        "mean": 149959.0,
+        "p75": 172099.0,
+        "max": 304968.0
+      },
+      {
+        "label": "Cybersecurity Analyst",
+        "count": 20959,
+        "min": 54224.0,
+        "p25": 124981.0,
+        "median": 146737.0,
+        "mean": 148698.0,
+        "p75": 170254.0,
+        "max": 303178.0
+      },
+      {
+        "label": "Data Scientist",
+        "count": 20890,
+        "min": 51349.0,
+        "p25": 123541.0,
+        "median": 145232.0,
+        "mean": 147258.0,
+        "p75": 168962.0,
+        "max": 288049.0
+      },
+      {
+        "label": "Software Engineer",
+        "count": 20876,
+        "min": 51313.0,
+        "p25": 117950.0,
+        "median": 139432.0,
+        "mean": 141740.0,
+        "p75": 163190.0,
+        "max": 284442.0
+      },
+      {
+        "label": "Backend Developer",
+        "count": 21125,
+        "min": 46304.0,
+        "p25": 115936.0,
+        "median": 136678.0,
+        "mean": 139203.0,
+        "p75": 160549.0,
+        "max": 290512.0
+      },
+      {
+        "label": "Frontend Developer",
+        "count": 20633,
+        "min": 44964.0,
+        "p25": 109773.0,
+        "median": 130619.0,
+        "mean": 132654.0,
+        "p75": 153279.0,
+        "max": 277053.0
+      },
+      {
+        "label": "Business Analyst",
+        "count": 20648,
+        "min": 39285.0,
+        "p25": 100276.0,
+        "median": 120562.0,
+        "mean": 122551.0,
+        "p75": 142644.0,
+        "max": 264567.0
+      },
+      {
+        "label": "Data Analyst",
+        "count": 20722,
+        "min": 31867.0,
+        "p25": 97952.0,
+        "median": 118080.0,
+        "mean": 119892.0,
+        "p75": 139270.0,
+        "max": 249354.0
+      }
+    ],
+    "by_location": [
+      {
+        "label": "USA",
+        "count": 24931,
+        "min": 73777.0,
+        "p25": 154842.0,
+        "median": 179647.0,
+        "mean": 181716.0,
+        "p75": 206070.0,
+        "max": 333046.0
+      },
+      {
+        "label": "Canada",
+        "count": 25165,
+        "min": 66389.0,
+        "p25": 142659.0,
+        "median": 165474.0,
+        "mean": 167391.0,
+        "p75": 190110.0,
+        "max": 301628.0
+      },
+      {
+        "label": "UK",
+        "count": 24927,
+        "min": 60519.0,
+        "p25": 136178.0,
+        "median": 158191.0,
+        "mean": 160075.0,
+        "p75": 181744.0,
+        "max": 303039.0
+      },
+      {
+        "label": "Germany",
+        "count": 24763,
+        "min": 54720.0,
+        "p25": 130754.0,
+        "median": 151538.0,
+        "mean": 153376.0,
+        "p75": 174424.0,
+        "max": 286402.0
+      },
+      {
+        "label": "Remote",
+        "count": 25065,
+        "min": 48124.0,
+        "p25": 118931.0,
+        "median": 137836.0,
+        "mean": 139443.0,
+        "p75": 158410.0,
+        "max": 255829.0
+      },
+      {
+        "label": "Sweden",
+        "count": 25100,
+        "min": 58303.0,
+        "p25": 118730.0,
+        "median": 138033.0,
+        "mean": 139441.0,
+        "p75": 158346.0,
+        "max": 253232.0
+      },
+      {
+        "label": "Australia",
+        "count": 25258,
+        "min": 50747.0,
+        "p25": 118978.0,
+        "median": 137754.0,
+        "mean": 139362.0,
+        "p75": 158353.0,
+        "max": 247687.0
+      },
+      {
+        "label": "Singapore",
+        "count": 25035,
+        "min": 52787.0,
+        "p25": 118626.0,
+        "median": 137699.0,
+        "mean": 139341.0,
+        "p75": 158334.0,
+        "max": 258256.0
+      },
+      {
+        "label": "Netherlands",
+        "count": 24861,
+        "min": 56142.0,
+        "p25": 118479.0,
+        "median": 137356.0,
+        "mean": 139295.0,
+        "p75": 158621.0,
+        "max": 251452.0
+      },
+      {
+        "label": "India",
+        "count": 24895,
+        "min": 31867.0,
+        "p25": 83018.0,
+        "median": 96501.0,
+        "mean": 97690.0,
+        "p75": 111158.0,
+        "max": 193268.0
+      }
+    ],
+    "by_education": [
+      {
+        "label": "PhD",
+        "count": 49857,
+        "min": 50823.0,
+        "p25": 137637.0,
+        "median": 162005.0,
+        "mean": 163976.0,
+        "p75": 188370.0,
+        "max": 333046.0
+      },
+      {
+        "label": "Master",
+        "count": 50352,
+        "min": 50201.0,
+        "p25": 127730.0,
+        "median": 151396.0,
+        "mean": 153305.0,
+        "p75": 176684.0,
+        "max": 315928.0
+      },
+      {
+        "label": "Bachelor",
+        "count": 49950,
+        "min": 41276.0,
+        "p25": 117858.0,
+        "median": 140632.0,
+        "mean": 142411.0,
+        "p75": 164886.0,
+        "max": 298070.0
+      },
+      {
+        "label": "Diploma",
+        "count": 49776,
+        "min": 41812.0,
+        "p25": 113139.0,
+        "median": 135283.0,
+        "mean": 137159.0,
+        "p75": 158873.0,
+        "max": 293306.0
+      },
+      {
+        "label": "High School",
+        "count": 50065,
+        "min": 31867.0,
+        "p25": 107881.0,
+        "median": 129663.0,
+        "mean": 131715.0,
+        "p75": 153269.0,
+        "max": 287961.0
+      }
+    ],
+    "by_company_size": [
+      {
+        "label": "Enterprise",
+        "count": 49875,
+        "min": 52754.0,
+        "p25": 141896.0,
+        "median": 168958.0,
+        "mean": 169616.0,
+        "p75": 195652.0,
+        "max": 333046.0
+      },
+      {
+        "label": "Large",
+        "count": 50254,
+        "min": 45599.0,
+        "p25": 130438.0,
+        "median": 154981.0,
+        "mean": 155711.0,
+        "p75": 179676.0,
+        "max": 306036.0
+      },
+      {
+        "label": "Medium",
+        "count": 50027,
+        "min": 41108.0,
+        "p25": 118504.0,
+        "median": 140861.0,
+        "mean": 141538.0,
+        "p75": 163342.0,
+        "max": 274496.0
+      },
+      {
+        "label": "Small",
+        "count": 50235,
+        "min": 39285.0,
+        "p25": 112662.0,
+        "median": 134001.0,
+        "mean": 134357.0,
+        "p75": 155028.0,
+        "max": 270596.0
+      },
+      {
+        "label": "Startup",
+        "count": 49609,
+        "min": 31867.0,
+        "p25": 106613.0,
+        "median": 126660.0,
+        "mean": 127289.0,
+        "p75": 146863.0,
+        "max": 245503.0
+      }
+    ],
+    "by_remote_work": [
+      {
+        "label": "Yes",
+        "count": 82903,
+        "min": 39141.0,
+        "p25": 122870.0,
+        "median": 147153.0,
+        "mean": 149280.0,
+        "p75": 173202.0,
+        "max": 333046.0
+      },
+      {
+        "label": "Hybrid",
+        "count": 83476,
+        "min": 38779.0,
+        "p25": 117738.0,
+        "median": 141672.0,
+        "mean": 143970.0,
+        "p75": 167504.0,
+        "max": 327217.0
+      },
+      {
+        "label": "No",
+        "count": 83621,
+        "min": 31867.0,
+        "p25": 117652.0,
+        "median": 141630.0,
+        "mean": 143932.0,
+        "p75": 167588.0,
+        "max": 328616.0
+      }
+    ],
+    "by_industry": [
+      {
+        "label": "Education",
+        "count": 24889,
+        "min": 42161.0,
+        "p25": 119524.0,
+        "median": 143627.0,
+        "mean": 145994.0,
+        "p75": 169595.0,
+        "max": 317497.0
+      },
+      {
+        "label": "Media",
+        "count": 25034,
+        "min": 41716.0,
+        "p25": 119687.0,
+        "median": 143592.0,
+        "mean": 145891.0,
+        "p75": 169334.0,
+        "max": 309091.0
+      },
+      {
+        "label": "Telecom",
+        "count": 24859,
+        "min": 42275.0,
+        "p25": 119414.0,
+        "median": 143380.0,
+        "mean": 145877.0,
+        "p75": 169588.0,
+        "max": 324583.0
+      },
+      {
+        "label": "Technology",
+        "count": 24903,
+        "min": 41108.0,
+        "p25": 119574.0,
+        "median": 143359.0,
+        "mean": 145864.0,
+        "p75": 170003.0,
+        "max": 327217.0
+      },
+      {
+        "label": "Finance",
+        "count": 25393,
+        "min": 39285.0,
+        "p25": 119411.0,
+        "median": 143858.0,
+        "mean": 145802.0,
+        "p75": 169686.0,
+        "max": 314829.0
+      },
+      {
+        "label": "Healthcare",
+        "count": 24898,
+        "min": 38779.0,
+        "p25": 119476.0,
+        "median": 143998.0,
+        "mean": 145760.0,
+        "p75": 169440.0,
+        "max": 317377.0
+      },
+      {
+        "label": "Government",
+        "count": 24901,
+        "min": 41193.0,
+        "p25": 119063.0,
+        "median": 143176.0,
+        "mean": 145614.0,
+        "p75": 169426.0,
+        "max": 328616.0
+      },
+      {
+        "label": "Manufacturing",
+        "count": 25024,
+        "min": 47254.0,
+        "p25": 118983.0,
+        "median": 143120.0,
+        "mean": 145531.0,
+        "p75": 169486.0,
+        "max": 327025.0
+      },
+      {
+        "label": "Consulting",
+        "count": 25258,
+        "min": 39141.0,
+        "p25": 119304.0,
+        "median": 143202.0,
+        "mean": 145452.0,
+        "p75": 169087.0,
+        "max": 333046.0
+      },
+      {
+        "label": "Retail",
+        "count": 24841,
+        "min": 31867.0,
+        "p25": 119076.0,
+        "median": 143234.0,
+        "mean": 145400.0,
+        "p75": 169198.0,
+        "max": 321127.0
+      }
+    ],
+    "by_experience": [
+      {
+        "label": "20.0",
+        "count": 11958,
+        "min": 70079.0,
+        "p25": 147411.0,
+        "median": 171717.0,
+        "mean": 173180.0,
+        "p75": 197226.0,
+        "max": 333046.0
+      },
+      {
+        "label": "19.0",
+        "count": 11875,
+        "min": 64532.0,
+        "p25": 144588.0,
+        "median": 168077.0,
+        "mean": 169797.0,
+        "p75": 193241.0,
+        "max": 328616.0
+      },
+      {
+        "label": "18.0",
+        "count": 12102,
+        "min": 61211.0,
+        "p25": 143661.0,
+        "median": 165840.0,
+        "mean": 167421.0,
+        "p75": 190806.0,
+        "max": 327217.0
+      },
+      {
+        "label": "17.0",
+        "count": 11735,
+        "min": 63001.0,
+        "p25": 139860.0,
+        "median": 162413.0,
+        "mean": 164282.0,
+        "p75": 186911.0,
+        "max": 327025.0
+      },
+      {
+        "label": "16.0",
+        "count": 11908,
+        "min": 61109.0,
+        "p25": 137983.0,
+        "median": 160629.0,
+        "mean": 162291.0,
+        "p75": 184884.0,
+        "max": 309091.0
+      },
+      {
+        "label": "15.0",
+        "count": 12052,
+        "min": 59838.0,
+        "p25": 134810.0,
+        "median": 157214.0,
+        "mean": 158981.0,
+        "p75": 181694.0,
+        "max": 308894.0
+      },
+      {
+        "label": "14.0",
+        "count": 12166,
+        "min": 54435.0,
+        "p25": 132512.0,
+        "median": 154487.0,
+        "mean": 156413.0,
+        "p75": 179044.0,
+        "max": 308459.0
+      },
+      {
+        "label": "13.0",
+        "count": 11699,
+        "min": 59519.0,
+        "p25": 129919.0,
+        "median": 152771.0,
+        "mean": 154083.0,
+        "p75": 176202.0,
+        "max": 312367.0
+      },
+      {
+        "label": "12.0",
+        "count": 11944,
+        "min": 54280.0,
+        "p25": 127319.0,
+        "median": 148915.0,
+        "mean": 150779.0,
+        "p75": 172826.0,
+        "max": 301995.0
+      },
+      {
+        "label": "11.0",
+        "count": 11747,
+        "min": 55103.0,
+        "p25": 125231.0,
+        "median": 146334.0,
+        "mean": 148133.0,
+        "p75": 169504.0,
+        "max": 282381.0
+      },
+      {
+        "label": "10.0",
+        "count": 11777,
+        "min": 51415.0,
+        "p25": 122885.0,
+        "median": 143930.0,
+        "mean": 145772.0,
+        "p75": 166721.0,
+        "max": 282476.0
+      },
+      {
+        "label": "9.0",
+        "count": 11856,
+        "min": 50879.0,
+        "p25": 119628.0,
+        "median": 140794.0,
+        "mean": 142764.0,
+        "p75": 164104.0,
+        "max": 281345.0
+      },
+      {
+        "label": "8.0",
+        "count": 11822,
+        "min": 51701.0,
+        "p25": 118102.0,
+        "median": 138756.0,
+        "mean": 140668.0,
+        "p75": 161730.0,
+        "max": 292052.0
+      },
+      {
+        "label": "7.0",
+        "count": 11981,
+        "min": 50822.0,
+        "p25": 115373.0,
+        "median": 135787.0,
+        "mean": 137561.0,
+        "p75": 158205.0,
+        "max": 272101.0
+      },
+      {
+        "label": "6.0",
+        "count": 11860,
+        "min": 41404.0,
+        "p25": 112834.0,
+        "median": 133048.0,
+        "mean": 134898.0,
+        "p75": 155055.0,
+        "max": 272690.0
+      },
+      {
+        "label": "5.0",
+        "count": 11862,
+        "min": 42660.0,
+        "p25": 109952.0,
+        "median": 130372.0,
+        "mean": 131787.0,
+        "p75": 151552.0,
+        "max": 277135.0
+      },
+      {
+        "label": "4.0",
+        "count": 12001,
+        "min": 45139.0,
+        "p25": 107945.0,
+        "median": 128076.0,
+        "mean": 129689.0,
+        "p75": 149214.0,
+        "max": 262970.0
+      },
+      {
+        "label": "3.0",
+        "count": 11890,
+        "min": 39285.0,
+        "p25": 105204.0,
+        "median": 125064.0,
+        "mean": 126922.0,
+        "p75": 146435.0,
+        "max": 267543.0
+      },
+      {
+        "label": "2.0",
+        "count": 11950,
+        "min": 38779.0,
+        "p25": 102822.0,
+        "median": 122744.0,
+        "mean": 124229.0,
+        "p75": 143872.0,
+        "max": 243767.0
+      },
+      {
+        "label": "1.0",
+        "count": 12011,
+        "min": 39656.0,
+        "p25": 100029.0,
+        "median": 119669.0,
+        "mean": 121251.0,
+        "p75": 140501.0,
+        "max": 252252.0
+      },
+      {
+        "label": "0.0",
+        "count": 11804,
+        "min": 31867.0,
+        "p25": 98236.0,
+        "median": 117016.0,
+        "mean": 118873.0,
+        "p75": 137777.0,
+        "max": 244037.0
+      }
+    ]
+  },
+  "actual_vs_pred_sample": [
+    {
+      "actual": 113335.0,
+      "hgb_pred": 106864.0,
+      "lr_pred": 102510.0,
+      "role": "Software Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 95394.0,
+      "hgb_pred": 97500.0,
+      "lr_pred": 90372.0,
+      "role": "Business Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 130026.0,
+      "hgb_pred": 136904.0,
+      "lr_pred": 136245.0,
+      "role": "Data Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 150787.0,
+      "hgb_pred": 154528.0,
+      "lr_pred": 153437.0,
+      "role": "Product Manager",
+      "location": "Australia"
+    },
+    {
+      "actual": 132364.0,
+      "hgb_pred": 133098.0,
+      "lr_pred": 132135.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 77950.0,
+      "hgb_pred": 83140.0,
+      "lr_pred": 78161.0,
+      "role": "Data Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 100487.0,
+      "hgb_pred": 101517.0,
+      "lr_pred": 101426.0,
+      "role": "Business Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 176448.0,
+      "hgb_pred": 181668.0,
+      "lr_pred": 179874.0,
+      "role": "Software Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 70605.0,
+      "hgb_pred": 73166.0,
+      "lr_pred": 63260.0,
+      "role": "Frontend Developer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 205701.0,
+      "hgb_pred": 205973.0,
+      "lr_pred": 203001.0,
+      "role": "Backend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 199342.0,
+      "hgb_pred": 202805.0,
+      "lr_pred": 199840.0,
+      "role": "DevOps Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 125582.0,
+      "hgb_pred": 125309.0,
+      "lr_pred": 124841.0,
+      "role": "Backend Developer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 136624.0,
+      "hgb_pred": 136650.0,
+      "lr_pred": 137934.0,
+      "role": "Machine Learning Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 91187.0,
+      "hgb_pred": 95251.0,
+      "lr_pred": 88749.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 159023.0,
+      "hgb_pred": 160241.0,
+      "lr_pred": 159939.0,
+      "role": "AI Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 82106.0,
+      "hgb_pred": 87659.0,
+      "lr_pred": 90152.0,
+      "role": "Business Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 151142.0,
+      "hgb_pred": 150130.0,
+      "lr_pred": 151023.0,
+      "role": "Cloud Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 161275.0,
+      "hgb_pred": 164750.0,
+      "lr_pred": 165592.0,
+      "role": "Cloud Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 153709.0,
+      "hgb_pred": 152917.0,
+      "lr_pred": 152030.0,
+      "role": "Data Scientist",
+      "location": "Germany"
+    },
+    {
+      "actual": 171288.0,
+      "hgb_pred": 178083.0,
+      "lr_pred": 179095.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 120388.0,
+      "hgb_pred": 123619.0,
+      "lr_pred": 124455.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 249411.0,
+      "hgb_pred": 249040.0,
+      "lr_pred": 230360.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 162265.0,
+      "hgb_pred": 160512.0,
+      "lr_pred": 162647.0,
+      "role": "Backend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 197004.0,
+      "hgb_pred": 198476.0,
+      "lr_pred": 193092.0,
+      "role": "AI Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 151532.0,
+      "hgb_pred": 157308.0,
+      "lr_pred": 158915.0,
+      "role": "Product Manager",
+      "location": "Sweden"
+    },
+    {
+      "actual": 176327.0,
+      "hgb_pred": 180676.0,
+      "lr_pred": 181340.0,
+      "role": "Software Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 175166.0,
+      "hgb_pred": 177054.0,
+      "lr_pred": 177437.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 111050.0,
+      "hgb_pred": 104519.0,
+      "lr_pred": 100958.0,
+      "role": "DevOps Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 158434.0,
+      "hgb_pred": 168171.0,
+      "lr_pred": 166511.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 154853.0,
+      "hgb_pred": 151053.0,
+      "lr_pred": 155001.0,
+      "role": "Business Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 148472.0,
+      "hgb_pred": 145160.0,
+      "lr_pred": 145112.0,
+      "role": "Product Manager",
+      "location": "Sweden"
+    },
+    {
+      "actual": 135894.0,
+      "hgb_pred": 134681.0,
+      "lr_pred": 133633.0,
+      "role": "Software Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 210457.0,
+      "hgb_pred": 204631.0,
+      "lr_pred": 206435.0,
+      "role": "Machine Learning Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 178432.0,
+      "hgb_pred": 177269.0,
+      "lr_pred": 176235.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 168773.0,
+      "hgb_pred": 171578.0,
+      "lr_pred": 175479.0,
+      "role": "Product Manager",
+      "location": "Remote"
+    },
+    {
+      "actual": 222351.0,
+      "hgb_pred": 220124.0,
+      "lr_pred": 210146.0,
+      "role": "Product Manager",
+      "location": "UK"
+    },
+    {
+      "actual": 92706.0,
+      "hgb_pred": 89793.0,
+      "lr_pred": 85433.0,
+      "role": "Software Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 165778.0,
+      "hgb_pred": 170103.0,
+      "lr_pred": 168144.0,
+      "role": "Machine Learning Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 167399.0,
+      "hgb_pred": 160384.0,
+      "lr_pred": 162841.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 109879.0,
+      "hgb_pred": 103418.0,
+      "lr_pred": 110929.0,
+      "role": "Data Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 119158.0,
+      "hgb_pred": 107337.0,
+      "lr_pred": 115985.0,
+      "role": "AI Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 100913.0,
+      "hgb_pred": 101037.0,
+      "lr_pred": 103413.0,
+      "role": "Software Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 176021.0,
+      "hgb_pred": 177002.0,
+      "lr_pred": 177592.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 84923.0,
+      "hgb_pred": 74836.0,
+      "lr_pred": 62799.0,
+      "role": "Product Manager",
+      "location": "India"
+    },
+    {
+      "actual": 200981.0,
+      "hgb_pred": 211771.0,
+      "lr_pred": 201382.0,
+      "role": "Cloud Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 200801.0,
+      "hgb_pred": 194916.0,
+      "lr_pred": 195175.0,
+      "role": "Machine Learning Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 140449.0,
+      "hgb_pred": 139185.0,
+      "lr_pred": 141283.0,
+      "role": "Frontend Developer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 151732.0,
+      "hgb_pred": 145042.0,
+      "lr_pred": 149402.0,
+      "role": "Software Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 142792.0,
+      "hgb_pred": 148809.0,
+      "lr_pred": 150899.0,
+      "role": "Software Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 192033.0,
+      "hgb_pred": 190441.0,
+      "lr_pred": 195418.0,
+      "role": "AI Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 152254.0,
+      "hgb_pred": 155552.0,
+      "lr_pred": 158899.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 156388.0,
+      "hgb_pred": 149673.0,
+      "lr_pred": 151998.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 155890.0,
+      "hgb_pred": 158605.0,
+      "lr_pred": 156730.0,
+      "role": "DevOps Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 157239.0,
+      "hgb_pred": 143962.0,
+      "lr_pred": 143786.0,
+      "role": "Software Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 163543.0,
+      "hgb_pred": 160864.0,
+      "lr_pred": 159894.0,
+      "role": "Software Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 87823.0,
+      "hgb_pred": 87973.0,
+      "lr_pred": 81787.0,
+      "role": "AI Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 173000.0,
+      "hgb_pred": 178704.0,
+      "lr_pred": 174179.0,
+      "role": "Product Manager",
+      "location": "UK"
+    },
+    {
+      "actual": 91295.0,
+      "hgb_pred": 85282.0,
+      "lr_pred": 88316.0,
+      "role": "Data Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 143706.0,
+      "hgb_pred": 143033.0,
+      "lr_pred": 145777.0,
+      "role": "Cloud Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 140314.0,
+      "hgb_pred": 127619.0,
+      "lr_pred": 126513.0,
+      "role": "Data Scientist",
+      "location": "Remote"
+    },
+    {
+      "actual": 176694.0,
+      "hgb_pred": 166392.0,
+      "lr_pred": 166929.0,
+      "role": "Data Scientist",
+      "location": "UK"
+    },
+    {
+      "actual": 102061.0,
+      "hgb_pred": 112444.0,
+      "lr_pred": 109307.0,
+      "role": "Data Scientist",
+      "location": "Singapore"
+    },
+    {
+      "actual": 162488.0,
+      "hgb_pred": 167595.0,
+      "lr_pred": 169993.0,
+      "role": "Cybersecurity Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 169468.0,
+      "hgb_pred": 163977.0,
+      "lr_pred": 164565.0,
+      "role": "Data Scientist",
+      "location": "Australia"
+    },
+    {
+      "actual": 205019.0,
+      "hgb_pred": 201808.0,
+      "lr_pred": 198358.0,
+      "role": "DevOps Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 79359.0,
+      "hgb_pred": 79925.0,
+      "lr_pred": 71079.0,
+      "role": "Cloud Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 156203.0,
+      "hgb_pred": 145830.0,
+      "lr_pred": 146275.0,
+      "role": "Product Manager",
+      "location": "Germany"
+    },
+    {
+      "actual": 162874.0,
+      "hgb_pred": 158138.0,
+      "lr_pred": 159579.0,
+      "role": "Product Manager",
+      "location": "UK"
+    },
+    {
+      "actual": 132049.0,
+      "hgb_pred": 128915.0,
+      "lr_pred": 127840.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 147613.0,
+      "hgb_pred": 156013.0,
+      "lr_pred": 154658.0,
+      "role": "Product Manager",
+      "location": "Singapore"
+    },
+    {
+      "actual": 122007.0,
+      "hgb_pred": 124058.0,
+      "lr_pred": 136313.0,
+      "role": "DevOps Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 206205.0,
+      "hgb_pred": 203933.0,
+      "lr_pred": 203431.0,
+      "role": "AI Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 104368.0,
+      "hgb_pred": 95486.0,
+      "lr_pred": 104679.0,
+      "role": "Frontend Developer",
+      "location": "India"
+    },
+    {
+      "actual": 185279.0,
+      "hgb_pred": 185897.0,
+      "lr_pred": 184322.0,
+      "role": "Cloud Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 139276.0,
+      "hgb_pred": 145172.0,
+      "lr_pred": 142737.0,
+      "role": "Cloud Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 170412.0,
+      "hgb_pred": 174376.0,
+      "lr_pred": 174076.0,
+      "role": "Machine Learning Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 135737.0,
+      "hgb_pred": 146776.0,
+      "lr_pred": 148180.0,
+      "role": "Machine Learning Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 131312.0,
+      "hgb_pred": 140612.0,
+      "lr_pred": 143360.0,
+      "role": "Software Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 103710.0,
+      "hgb_pred": 101136.0,
+      "lr_pred": 95161.0,
+      "role": "Business Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 176443.0,
+      "hgb_pred": 175593.0,
+      "lr_pred": 174121.0,
+      "role": "DevOps Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 121267.0,
+      "hgb_pred": 128285.0,
+      "lr_pred": 129425.0,
+      "role": "Frontend Developer",
+      "location": "Germany"
+    },
+    {
+      "actual": 150328.0,
+      "hgb_pred": 151851.0,
+      "lr_pred": 156420.0,
+      "role": "Cybersecurity Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 152893.0,
+      "hgb_pred": 150076.0,
+      "lr_pred": 153057.0,
+      "role": "Data Scientist",
+      "location": "UK"
+    },
+    {
+      "actual": 145661.0,
+      "hgb_pred": 153436.0,
+      "lr_pred": 152429.0,
+      "role": "AI Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 128790.0,
+      "hgb_pred": 128523.0,
+      "lr_pred": 127588.0,
+      "role": "Cloud Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 114052.0,
+      "hgb_pred": 119696.0,
+      "lr_pred": 119331.0,
+      "role": "Machine Learning Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 186612.0,
+      "hgb_pred": 189906.0,
+      "lr_pred": 186256.0,
+      "role": "Frontend Developer",
+      "location": "Canada"
+    },
+    {
+      "actual": 148982.0,
+      "hgb_pred": 153067.0,
+      "lr_pred": 158252.0,
+      "role": "Product Manager",
+      "location": "Sweden"
+    },
+    {
+      "actual": 159028.0,
+      "hgb_pred": 159134.0,
+      "lr_pred": 160262.0,
+      "role": "Product Manager",
+      "location": "USA"
+    },
+    {
+      "actual": 131064.0,
+      "hgb_pred": 136760.0,
+      "lr_pred": 137000.0,
+      "role": "Business Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 183575.0,
+      "hgb_pred": 182657.0,
+      "lr_pred": 186162.0,
+      "role": "Frontend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 128751.0,
+      "hgb_pred": 126005.0,
+      "lr_pred": 131156.0,
+      "role": "DevOps Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 155756.0,
+      "hgb_pred": 147959.0,
+      "lr_pred": 146886.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 54842.0,
+      "hgb_pred": 57935.0,
+      "lr_pred": 31984.0,
+      "role": "Data Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 185343.0,
+      "hgb_pred": 188128.0,
+      "lr_pred": 183919.0,
+      "role": "Machine Learning Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 126251.0,
+      "hgb_pred": 127894.0,
+      "lr_pred": 132655.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 118246.0,
+      "hgb_pred": 118958.0,
+      "lr_pred": 126301.0,
+      "role": "Cloud Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 163272.0,
+      "hgb_pred": 161084.0,
+      "lr_pred": 163863.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 123515.0,
+      "hgb_pred": 125796.0,
+      "lr_pred": 125187.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 172718.0,
+      "hgb_pred": 168688.0,
+      "lr_pred": 169357.0,
+      "role": "Cybersecurity Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 207548.0,
+      "hgb_pred": 204282.0,
+      "lr_pred": 201295.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 126971.0,
+      "hgb_pred": 139347.0,
+      "lr_pred": 140337.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 212935.0,
+      "hgb_pred": 211291.0,
+      "lr_pred": 201260.0,
+      "role": "AI Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 124291.0,
+      "hgb_pred": 125498.0,
+      "lr_pred": 130966.0,
+      "role": "Data Scientist",
+      "location": "Remote"
+    },
+    {
+      "actual": 164210.0,
+      "hgb_pred": 169373.0,
+      "lr_pred": 178173.0,
+      "role": "Machine Learning Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 124027.0,
+      "hgb_pred": 128425.0,
+      "lr_pred": 141370.0,
+      "role": "Data Scientist",
+      "location": "India"
+    },
+    {
+      "actual": 110227.0,
+      "hgb_pred": 108294.0,
+      "lr_pred": 104343.0,
+      "role": "Data Scientist",
+      "location": "Australia"
+    },
+    {
+      "actual": 152482.0,
+      "hgb_pred": 144679.0,
+      "lr_pred": 151892.0,
+      "role": "DevOps Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 77440.0,
+      "hgb_pred": 89194.0,
+      "lr_pred": 82788.0,
+      "role": "Data Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 237220.0,
+      "hgb_pred": 232511.0,
+      "lr_pred": 219794.0,
+      "role": "AI Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 132749.0,
+      "hgb_pred": 131275.0,
+      "lr_pred": 136257.0,
+      "role": "Business Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 159337.0,
+      "hgb_pred": 169277.0,
+      "lr_pred": 172289.0,
+      "role": "AI Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 143796.0,
+      "hgb_pred": 137026.0,
+      "lr_pred": 140699.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 159516.0,
+      "hgb_pred": 160828.0,
+      "lr_pred": 163825.0,
+      "role": "Data Scientist",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 146540.0,
+      "hgb_pred": 149093.0,
+      "lr_pred": 151914.0,
+      "role": "DevOps Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 129681.0,
+      "hgb_pred": 137291.0,
+      "lr_pred": 140208.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 132719.0,
+      "hgb_pred": 137699.0,
+      "lr_pred": 139162.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 174546.0,
+      "hgb_pred": 165473.0,
+      "lr_pred": 168527.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 188007.0,
+      "hgb_pred": 181692.0,
+      "lr_pred": 182832.0,
+      "role": "Product Manager",
+      "location": "Australia"
+    },
+    {
+      "actual": 171907.0,
+      "hgb_pred": 167416.0,
+      "lr_pred": 167704.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 213950.0,
+      "hgb_pred": 206927.0,
+      "lr_pred": 202677.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 122732.0,
+      "hgb_pred": 131070.0,
+      "lr_pred": 134616.0,
+      "role": "Product Manager",
+      "location": "Australia"
+    },
+    {
+      "actual": 149417.0,
+      "hgb_pred": 157561.0,
+      "lr_pred": 157776.0,
+      "role": "Machine Learning Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 120221.0,
+      "hgb_pred": 121124.0,
+      "lr_pred": 119748.0,
+      "role": "Business Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 188484.0,
+      "hgb_pred": 195932.0,
+      "lr_pred": 194636.0,
+      "role": "Machine Learning Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 101468.0,
+      "hgb_pred": 102904.0,
+      "lr_pred": 100799.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 178275.0,
+      "hgb_pred": 183625.0,
+      "lr_pred": 180682.0,
+      "role": "Software Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 209845.0,
+      "hgb_pred": 201604.0,
+      "lr_pred": 197387.0,
+      "role": "Backend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 164009.0,
+      "hgb_pred": 168737.0,
+      "lr_pred": 172851.0,
+      "role": "AI Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 120813.0,
+      "hgb_pred": 125622.0,
+      "lr_pred": 125462.0,
+      "role": "Product Manager",
+      "location": "Remote"
+    },
+    {
+      "actual": 127921.0,
+      "hgb_pred": 134698.0,
+      "lr_pred": 144195.0,
+      "role": "Data Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 92474.0,
+      "hgb_pred": 95361.0,
+      "lr_pred": 90526.0,
+      "role": "Data Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 107977.0,
+      "hgb_pred": 102446.0,
+      "lr_pred": 112171.0,
+      "role": "Business Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 122171.0,
+      "hgb_pred": 106801.0,
+      "lr_pred": 104168.0,
+      "role": "Data Scientist",
+      "location": "Singapore"
+    },
+    {
+      "actual": 80204.0,
+      "hgb_pred": 82942.0,
+      "lr_pred": 74114.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 143881.0,
+      "hgb_pred": 139639.0,
+      "lr_pred": 140864.0,
+      "role": "Frontend Developer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 147957.0,
+      "hgb_pred": 142402.0,
+      "lr_pred": 140918.0,
+      "role": "Software Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 171239.0,
+      "hgb_pred": 169039.0,
+      "lr_pred": 171014.0,
+      "role": "DevOps Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 212975.0,
+      "hgb_pred": 209818.0,
+      "lr_pred": 210907.0,
+      "role": "Machine Learning Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 149347.0,
+      "hgb_pred": 148173.0,
+      "lr_pred": 149591.0,
+      "role": "Software Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 148199.0,
+      "hgb_pred": 158448.0,
+      "lr_pred": 157639.0,
+      "role": "Backend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 144105.0,
+      "hgb_pred": 144871.0,
+      "lr_pred": 146358.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 139062.0,
+      "hgb_pred": 144803.0,
+      "lr_pred": 149132.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 185185.0,
+      "hgb_pred": 187497.0,
+      "lr_pred": 186897.0,
+      "role": "DevOps Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 123895.0,
+      "hgb_pred": 129928.0,
+      "lr_pred": 134071.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 150787.0,
+      "hgb_pred": 147591.0,
+      "lr_pred": 156766.0,
+      "role": "Cybersecurity Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 160180.0,
+      "hgb_pred": 160780.0,
+      "lr_pred": 160999.0,
+      "role": "Product Manager",
+      "location": "Germany"
+    },
+    {
+      "actual": 162922.0,
+      "hgb_pred": 157096.0,
+      "lr_pred": 160215.0,
+      "role": "Product Manager",
+      "location": "Australia"
+    },
+    {
+      "actual": 111452.0,
+      "hgb_pred": 108219.0,
+      "lr_pred": 117363.0,
+      "role": "Frontend Developer",
+      "location": "India"
+    },
+    {
+      "actual": 169139.0,
+      "hgb_pred": 158548.0,
+      "lr_pred": 165757.0,
+      "role": "Business Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 180918.0,
+      "hgb_pred": 177252.0,
+      "lr_pred": 178616.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 137002.0,
+      "hgb_pred": 134180.0,
+      "lr_pred": 133704.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 170671.0,
+      "hgb_pred": 163656.0,
+      "lr_pred": 166490.0,
+      "role": "Cloud Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 247339.0,
+      "hgb_pred": 242664.0,
+      "lr_pred": 227923.0,
+      "role": "AI Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 124004.0,
+      "hgb_pred": 116265.0,
+      "lr_pred": 117980.0,
+      "role": "Data Scientist",
+      "location": "UK"
+    },
+    {
+      "actual": 189822.0,
+      "hgb_pred": 186097.0,
+      "lr_pred": 190056.0,
+      "role": "Backend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 197910.0,
+      "hgb_pred": 200780.0,
+      "lr_pred": 194798.0,
+      "role": "Software Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 152067.0,
+      "hgb_pred": 154691.0,
+      "lr_pred": 155298.0,
+      "role": "Machine Learning Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 136916.0,
+      "hgb_pred": 142722.0,
+      "lr_pred": 145877.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 90621.0,
+      "hgb_pred": 95014.0,
+      "lr_pred": 90116.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 162911.0,
+      "hgb_pred": 159460.0,
+      "lr_pred": 164907.0,
+      "role": "Software Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 178096.0,
+      "hgb_pred": 179399.0,
+      "lr_pred": 179270.0,
+      "role": "Product Manager",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 123050.0,
+      "hgb_pred": 119290.0,
+      "lr_pred": 125111.0,
+      "role": "Business Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 142759.0,
+      "hgb_pred": 125813.0,
+      "lr_pred": 126236.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 79379.0,
+      "hgb_pred": 82293.0,
+      "lr_pred": 75379.0,
+      "role": "DevOps Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 150088.0,
+      "hgb_pred": 153843.0,
+      "lr_pred": 154887.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 115159.0,
+      "hgb_pred": 125727.0,
+      "lr_pred": 127780.0,
+      "role": "Data Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 112597.0,
+      "hgb_pred": 114331.0,
+      "lr_pred": 111757.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 77719.0,
+      "hgb_pred": 88377.0,
+      "lr_pred": 85002.0,
+      "role": "Data Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 162891.0,
+      "hgb_pred": 162310.0,
+      "lr_pred": 161485.0,
+      "role": "Business Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 145897.0,
+      "hgb_pred": 149510.0,
+      "lr_pred": 156285.0,
+      "role": "Business Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 101725.0,
+      "hgb_pred": 95075.0,
+      "lr_pred": 96038.0,
+      "role": "Data Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 144200.0,
+      "hgb_pred": 144479.0,
+      "lr_pred": 146300.0,
+      "role": "Machine Learning Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 77163.0,
+      "hgb_pred": 78533.0,
+      "lr_pred": 78090.0,
+      "role": "Backend Developer",
+      "location": "India"
+    },
+    {
+      "actual": 120913.0,
+      "hgb_pred": 121717.0,
+      "lr_pred": 121349.0,
+      "role": "Data Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 224886.0,
+      "hgb_pred": 216323.0,
+      "lr_pred": 212354.0,
+      "role": "Data Scientist",
+      "location": "USA"
+    },
+    {
+      "actual": 167673.0,
+      "hgb_pred": 165694.0,
+      "lr_pred": 166712.0,
+      "role": "Cloud Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 174972.0,
+      "hgb_pred": 170575.0,
+      "lr_pred": 173843.0,
+      "role": "Product Manager",
+      "location": "Canada"
+    },
+    {
+      "actual": 121719.0,
+      "hgb_pred": 107861.0,
+      "lr_pred": 107546.0,
+      "role": "Data Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 180293.0,
+      "hgb_pred": 184803.0,
+      "lr_pred": 181978.0,
+      "role": "Software Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 116269.0,
+      "hgb_pred": 118873.0,
+      "lr_pred": 119314.0,
+      "role": "Software Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 118279.0,
+      "hgb_pred": 124261.0,
+      "lr_pred": 122970.0,
+      "role": "Machine Learning Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 115819.0,
+      "hgb_pred": 118826.0,
+      "lr_pred": 122432.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 138009.0,
+      "hgb_pred": 143343.0,
+      "lr_pred": 148612.0,
+      "role": "Frontend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 160701.0,
+      "hgb_pred": 153105.0,
+      "lr_pred": 159766.0,
+      "role": "AI Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 160688.0,
+      "hgb_pred": 166707.0,
+      "lr_pred": 165315.0,
+      "role": "Product Manager",
+      "location": "Australia"
+    },
+    {
+      "actual": 143997.0,
+      "hgb_pred": 148830.0,
+      "lr_pred": 149491.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 133551.0,
+      "hgb_pred": 134718.0,
+      "lr_pred": 135990.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 105146.0,
+      "hgb_pred": 101523.0,
+      "lr_pred": 104885.0,
+      "role": "Software Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 177063.0,
+      "hgb_pred": 168223.0,
+      "lr_pred": 167945.0,
+      "role": "Cloud Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 232122.0,
+      "hgb_pred": 230408.0,
+      "lr_pred": 218526.0,
+      "role": "Backend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 183658.0,
+      "hgb_pred": 196840.0,
+      "lr_pred": 192861.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 111662.0,
+      "hgb_pred": 116368.0,
+      "lr_pred": 128452.0,
+      "role": "Data Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 178059.0,
+      "hgb_pred": 177492.0,
+      "lr_pred": 174436.0,
+      "role": "Data Scientist",
+      "location": "UK"
+    },
+    {
+      "actual": 136415.0,
+      "hgb_pred": 139162.0,
+      "lr_pred": 139673.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 136315.0,
+      "hgb_pred": 130959.0,
+      "lr_pred": 134338.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 90808.0,
+      "hgb_pred": 87486.0,
+      "lr_pred": 78862.0,
+      "role": "Data Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 137603.0,
+      "hgb_pred": 134412.0,
+      "lr_pred": 133339.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 175391.0,
+      "hgb_pred": 174347.0,
+      "lr_pred": 176301.0,
+      "role": "Frontend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 95887.0,
+      "hgb_pred": 91293.0,
+      "lr_pred": 87961.0,
+      "role": "Product Manager",
+      "location": "India"
+    },
+    {
+      "actual": 131188.0,
+      "hgb_pred": 127288.0,
+      "lr_pred": 128717.0,
+      "role": "Software Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 136383.0,
+      "hgb_pred": 130738.0,
+      "lr_pred": 136200.0,
+      "role": "Software Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 124177.0,
+      "hgb_pred": 126435.0,
+      "lr_pred": 127034.0,
+      "role": "Software Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 133955.0,
+      "hgb_pred": 129498.0,
+      "lr_pred": 127278.0,
+      "role": "Backend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 199585.0,
+      "hgb_pred": 200124.0,
+      "lr_pred": 198147.0,
+      "role": "AI Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 126483.0,
+      "hgb_pred": 133753.0,
+      "lr_pred": 133166.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 109942.0,
+      "hgb_pred": 108346.0,
+      "lr_pred": 105622.0,
+      "role": "DevOps Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 114837.0,
+      "hgb_pred": 118703.0,
+      "lr_pred": 119240.0,
+      "role": "Frontend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 164063.0,
+      "hgb_pred": 160914.0,
+      "lr_pred": 162078.0,
+      "role": "Data Scientist",
+      "location": "Singapore"
+    },
+    {
+      "actual": 146187.0,
+      "hgb_pred": 141227.0,
+      "lr_pred": 153377.0,
+      "role": "Software Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 164020.0,
+      "hgb_pred": 165987.0,
+      "lr_pred": 170412.0,
+      "role": "Machine Learning Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 142563.0,
+      "hgb_pred": 147420.0,
+      "lr_pred": 151207.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 248891.0,
+      "hgb_pred": 251852.0,
+      "lr_pred": 234177.0,
+      "role": "Machine Learning Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 107298.0,
+      "hgb_pred": 103020.0,
+      "lr_pred": 105025.0,
+      "role": "Data Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 87502.0,
+      "hgb_pred": 92018.0,
+      "lr_pred": 86260.0,
+      "role": "DevOps Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 217738.0,
+      "hgb_pred": 217856.0,
+      "lr_pred": 212626.0,
+      "role": "Product Manager",
+      "location": "Remote"
+    },
+    {
+      "actual": 188051.0,
+      "hgb_pred": 187198.0,
+      "lr_pred": 183011.0,
+      "role": "DevOps Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 187897.0,
+      "hgb_pred": 192297.0,
+      "lr_pred": 192007.0,
+      "role": "Backend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 139863.0,
+      "hgb_pred": 135325.0,
+      "lr_pred": 137449.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 198572.0,
+      "hgb_pred": 190960.0,
+      "lr_pred": 192378.0,
+      "role": "Product Manager",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 123814.0,
+      "hgb_pred": 127195.0,
+      "lr_pred": 126627.0,
+      "role": "Frontend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 138825.0,
+      "hgb_pred": 134304.0,
+      "lr_pred": 136062.0,
+      "role": "Business Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 186805.0,
+      "hgb_pred": 186267.0,
+      "lr_pred": 185232.0,
+      "role": "Cloud Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 161250.0,
+      "hgb_pred": 167650.0,
+      "lr_pred": 170489.0,
+      "role": "Cloud Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 145753.0,
+      "hgb_pred": 148142.0,
+      "lr_pred": 157732.0,
+      "role": "Software Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 149152.0,
+      "hgb_pred": 148328.0,
+      "lr_pred": 149561.0,
+      "role": "Backend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 133863.0,
+      "hgb_pred": 137673.0,
+      "lr_pred": 139994.0,
+      "role": "Backend Developer",
+      "location": "Germany"
+    },
+    {
+      "actual": 126412.0,
+      "hgb_pred": 128856.0,
+      "lr_pred": 130224.0,
+      "role": "Backend Developer",
+      "location": "UK"
+    },
+    {
+      "actual": 123518.0,
+      "hgb_pred": 127685.0,
+      "lr_pred": 130557.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 138044.0,
+      "hgb_pred": 138977.0,
+      "lr_pred": 139934.0,
+      "role": "Data Scientist",
+      "location": "Australia"
+    },
+    {
+      "actual": 95387.0,
+      "hgb_pred": 95387.0,
+      "lr_pred": 96864.0,
+      "role": "Backend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 115688.0,
+      "hgb_pred": 119529.0,
+      "lr_pred": 131086.0,
+      "role": "Machine Learning Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 142695.0,
+      "hgb_pred": 142675.0,
+      "lr_pred": 143403.0,
+      "role": "Software Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 200669.0,
+      "hgb_pred": 198863.0,
+      "lr_pred": 196023.0,
+      "role": "Product Manager",
+      "location": "Canada"
+    },
+    {
+      "actual": 151412.0,
+      "hgb_pred": 161424.0,
+      "lr_pred": 162186.0,
+      "role": "Backend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 129482.0,
+      "hgb_pred": 124799.0,
+      "lr_pred": 124805.0,
+      "role": "Backend Developer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 180435.0,
+      "hgb_pred": 177199.0,
+      "lr_pred": 174712.0,
+      "role": "AI Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 149967.0,
+      "hgb_pred": 138758.0,
+      "lr_pred": 142367.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 247122.0,
+      "hgb_pred": 244494.0,
+      "lr_pred": 230482.0,
+      "role": "Machine Learning Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 120177.0,
+      "hgb_pred": 122621.0,
+      "lr_pred": 121084.0,
+      "role": "Frontend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 96838.0,
+      "hgb_pred": 90926.0,
+      "lr_pred": 87285.0,
+      "role": "Data Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 96859.0,
+      "hgb_pred": 93298.0,
+      "lr_pred": 86654.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 196243.0,
+      "hgb_pred": 198401.0,
+      "lr_pred": 192809.0,
+      "role": "Backend Developer",
+      "location": "Germany"
+    },
+    {
+      "actual": 184824.0,
+      "hgb_pred": 181793.0,
+      "lr_pred": 179685.0,
+      "role": "Backend Developer",
+      "location": "Germany"
+    },
+    {
+      "actual": 168056.0,
+      "hgb_pred": 170172.0,
+      "lr_pred": 169410.0,
+      "role": "Backend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 77851.0,
+      "hgb_pred": 79873.0,
+      "lr_pred": 73356.0,
+      "role": "Data Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 150107.0,
+      "hgb_pred": 154754.0,
+      "lr_pred": 155963.0,
+      "role": "Frontend Developer",
+      "location": "UK"
+    },
+    {
+      "actual": 161042.0,
+      "hgb_pred": 158645.0,
+      "lr_pred": 162169.0,
+      "role": "Data Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 251184.0,
+      "hgb_pred": 248998.0,
+      "lr_pred": 232999.0,
+      "role": "Machine Learning Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 160684.0,
+      "hgb_pred": 169363.0,
+      "lr_pred": 169747.0,
+      "role": "Data Scientist",
+      "location": "Sweden"
+    },
+    {
+      "actual": 153762.0,
+      "hgb_pred": 153283.0,
+      "lr_pred": 162078.0,
+      "role": "Business Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 186354.0,
+      "hgb_pred": 182550.0,
+      "lr_pred": 185449.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 182503.0,
+      "hgb_pred": 190925.0,
+      "lr_pred": 188736.0,
+      "role": "Backend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 119430.0,
+      "hgb_pred": 122091.0,
+      "lr_pred": 119540.0,
+      "role": "AI Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 109125.0,
+      "hgb_pred": 116507.0,
+      "lr_pred": 114100.0,
+      "role": "Machine Learning Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 215941.0,
+      "hgb_pred": 207162.0,
+      "lr_pred": 201686.0,
+      "role": "Cloud Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 150096.0,
+      "hgb_pred": 149056.0,
+      "lr_pred": 150716.0,
+      "role": "Data Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 108324.0,
+      "hgb_pred": 108132.0,
+      "lr_pred": 104958.0,
+      "role": "Business Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 117429.0,
+      "hgb_pred": 118641.0,
+      "lr_pred": 131403.0,
+      "role": "Product Manager",
+      "location": "India"
+    },
+    {
+      "actual": 131658.0,
+      "hgb_pred": 140048.0,
+      "lr_pred": 140598.0,
+      "role": "DevOps Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 146944.0,
+      "hgb_pred": 146771.0,
+      "lr_pred": 146986.0,
+      "role": "Backend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 129868.0,
+      "hgb_pred": 129449.0,
+      "lr_pred": 128850.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 81637.0,
+      "hgb_pred": 77387.0,
+      "lr_pred": 79075.0,
+      "role": "Data Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 98725.0,
+      "hgb_pred": 104547.0,
+      "lr_pred": 107952.0,
+      "role": "Business Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 136108.0,
+      "hgb_pred": 135551.0,
+      "lr_pred": 137151.0,
+      "role": "Software Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 154127.0,
+      "hgb_pred": 146477.0,
+      "lr_pred": 145180.0,
+      "role": "Software Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 104066.0,
+      "hgb_pred": 105410.0,
+      "lr_pred": 108950.0,
+      "role": "Data Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 192950.0,
+      "hgb_pred": 193434.0,
+      "lr_pred": 191667.0,
+      "role": "Cloud Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 178815.0,
+      "hgb_pred": 170698.0,
+      "lr_pred": 171292.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 150471.0,
+      "hgb_pred": 151498.0,
+      "lr_pred": 155395.0,
+      "role": "AI Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 138652.0,
+      "hgb_pred": 140208.0,
+      "lr_pred": 142524.0,
+      "role": "Data Scientist",
+      "location": "Germany"
+    },
+    {
+      "actual": 197974.0,
+      "hgb_pred": 199129.0,
+      "lr_pred": 202558.0,
+      "role": "Product Manager",
+      "location": "UK"
+    },
+    {
+      "actual": 193483.0,
+      "hgb_pred": 195241.0,
+      "lr_pred": 192427.0,
+      "role": "Data Scientist",
+      "location": "USA"
+    },
+    {
+      "actual": 175431.0,
+      "hgb_pred": 170456.0,
+      "lr_pred": 173594.0,
+      "role": "Cloud Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 140676.0,
+      "hgb_pred": 145341.0,
+      "lr_pred": 146046.0,
+      "role": "Product Manager",
+      "location": "Sweden"
+    },
+    {
+      "actual": 202089.0,
+      "hgb_pred": 200374.0,
+      "lr_pred": 193680.0,
+      "role": "Machine Learning Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 162026.0,
+      "hgb_pred": 161457.0,
+      "lr_pred": 168486.0,
+      "role": "Frontend Developer",
+      "location": "Canada"
+    },
+    {
+      "actual": 119645.0,
+      "hgb_pred": 121446.0,
+      "lr_pred": 117722.0,
+      "role": "Machine Learning Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 114508.0,
+      "hgb_pred": 114815.0,
+      "lr_pred": 112663.0,
+      "role": "Frontend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 165978.0,
+      "hgb_pred": 150722.0,
+      "lr_pred": 150846.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 128482.0,
+      "hgb_pred": 144308.0,
+      "lr_pred": 146368.0,
+      "role": "Backend Developer",
+      "location": "Canada"
+    },
+    {
+      "actual": 146126.0,
+      "hgb_pred": 149633.0,
+      "lr_pred": 151813.0,
+      "role": "Machine Learning Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 77510.0,
+      "hgb_pred": 78671.0,
+      "lr_pred": 68978.0,
+      "role": "Business Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 87753.0,
+      "hgb_pred": 91752.0,
+      "lr_pred": 91808.0,
+      "role": "Data Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 136322.0,
+      "hgb_pred": 135173.0,
+      "lr_pred": 142426.0,
+      "role": "DevOps Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 201195.0,
+      "hgb_pred": 203331.0,
+      "lr_pred": 198690.0,
+      "role": "Cloud Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 200636.0,
+      "hgb_pred": 203339.0,
+      "lr_pred": 200954.0,
+      "role": "AI Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 108623.0,
+      "hgb_pred": 108419.0,
+      "lr_pred": 109167.0,
+      "role": "Frontend Developer",
+      "location": "UK"
+    },
+    {
+      "actual": 113007.0,
+      "hgb_pred": 121931.0,
+      "lr_pred": 125588.0,
+      "role": "Frontend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 100519.0,
+      "hgb_pred": 102705.0,
+      "lr_pred": 97467.0,
+      "role": "Business Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 169281.0,
+      "hgb_pred": 164530.0,
+      "lr_pred": 165811.0,
+      "role": "Backend Developer",
+      "location": "Canada"
+    },
+    {
+      "actual": 122491.0,
+      "hgb_pred": 122608.0,
+      "lr_pred": 121968.0,
+      "role": "Software Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 211850.0,
+      "hgb_pred": 212985.0,
+      "lr_pred": 202950.0,
+      "role": "Machine Learning Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 181528.0,
+      "hgb_pred": 181593.0,
+      "lr_pred": 185065.0,
+      "role": "Business Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 131329.0,
+      "hgb_pred": 142997.0,
+      "lr_pred": 141154.0,
+      "role": "AI Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 141836.0,
+      "hgb_pred": 150621.0,
+      "lr_pred": 150131.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 147260.0,
+      "hgb_pred": 141207.0,
+      "lr_pred": 142272.0,
+      "role": "Business Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 72402.0,
+      "hgb_pred": 73129.0,
+      "lr_pred": 57501.0,
+      "role": "Business Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 176307.0,
+      "hgb_pred": 178405.0,
+      "lr_pred": 178359.0,
+      "role": "AI Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 168607.0,
+      "hgb_pred": 163675.0,
+      "lr_pred": 165281.0,
+      "role": "Machine Learning Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 168558.0,
+      "hgb_pred": 166217.0,
+      "lr_pred": 166360.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 161038.0,
+      "hgb_pred": 161990.0,
+      "lr_pred": 163752.0,
+      "role": "Machine Learning Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 103040.0,
+      "hgb_pred": 107061.0,
+      "lr_pred": 112732.0,
+      "role": "AI Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 170041.0,
+      "hgb_pred": 177039.0,
+      "lr_pred": 177103.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 144869.0,
+      "hgb_pred": 152908.0,
+      "lr_pred": 157496.0,
+      "role": "Cybersecurity Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 216697.0,
+      "hgb_pred": 216003.0,
+      "lr_pred": 211799.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 238836.0,
+      "hgb_pred": 232636.0,
+      "lr_pred": 219224.0,
+      "role": "Software Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 104249.0,
+      "hgb_pred": 110415.0,
+      "lr_pred": 108211.0,
+      "role": "Data Scientist",
+      "location": "Sweden"
+    },
+    {
+      "actual": 251127.0,
+      "hgb_pred": 241250.0,
+      "lr_pred": 226674.0,
+      "role": "AI Engineer",
+      "location": "Canada"
+    },
+    {
+      "actual": 93784.0,
+      "hgb_pred": 95755.0,
+      "lr_pred": 90926.0,
+      "role": "DevOps Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 141367.0,
+      "hgb_pred": 136808.0,
+      "lr_pred": 138529.0,
+      "role": "Backend Developer",
+      "location": "Germany"
+    },
+    {
+      "actual": 160482.0,
+      "hgb_pred": 165249.0,
+      "lr_pred": 167185.0,
+      "role": "Data Scientist",
+      "location": "Sweden"
+    },
+    {
+      "actual": 126613.0,
+      "hgb_pred": 128404.0,
+      "lr_pred": 128338.0,
+      "role": "Software Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 161163.0,
+      "hgb_pred": 164196.0,
+      "lr_pred": 165880.0,
+      "role": "Machine Learning Engineer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 188813.0,
+      "hgb_pred": 187765.0,
+      "lr_pred": 187322.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 123296.0,
+      "hgb_pred": 121203.0,
+      "lr_pred": 118885.0,
+      "role": "Data Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 196132.0,
+      "hgb_pred": 201119.0,
+      "lr_pred": 199847.0,
+      "role": "Product Manager",
+      "location": "USA"
+    },
+    {
+      "actual": 133170.0,
+      "hgb_pred": 127436.0,
+      "lr_pred": 127055.0,
+      "role": "Machine Learning Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 162693.0,
+      "hgb_pred": 162109.0,
+      "lr_pred": 165298.0,
+      "role": "AI Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 77203.0,
+      "hgb_pred": 80481.0,
+      "lr_pred": 72944.0,
+      "role": "Business Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 108433.0,
+      "hgb_pred": 110422.0,
+      "lr_pred": 112307.0,
+      "role": "Data Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 131788.0,
+      "hgb_pred": 129362.0,
+      "lr_pred": 130275.0,
+      "role": "Data Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 109775.0,
+      "hgb_pred": 108251.0,
+      "lr_pred": 115051.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 163526.0,
+      "hgb_pred": 159804.0,
+      "lr_pred": 160299.0,
+      "role": "Data Scientist",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 152057.0,
+      "hgb_pred": 145944.0,
+      "lr_pred": 146385.0,
+      "role": "Business Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 135751.0,
+      "hgb_pred": 131099.0,
+      "lr_pred": 130923.0,
+      "role": "Cloud Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 102299.0,
+      "hgb_pred": 104266.0,
+      "lr_pred": 100130.0,
+      "role": "Backend Developer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 121196.0,
+      "hgb_pred": 117968.0,
+      "lr_pred": 116927.0,
+      "role": "Data Analyst",
+      "location": "Singapore"
+    },
+    {
+      "actual": 117538.0,
+      "hgb_pred": 124782.0,
+      "lr_pred": 123498.0,
+      "role": "Cloud Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 138192.0,
+      "hgb_pred": 130205.0,
+      "lr_pred": 130948.0,
+      "role": "Data Scientist",
+      "location": "Australia"
+    },
+    {
+      "actual": 151322.0,
+      "hgb_pred": 156071.0,
+      "lr_pred": 162040.0,
+      "role": "Backend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 116818.0,
+      "hgb_pred": 118349.0,
+      "lr_pred": 115098.0,
+      "role": "Product Manager",
+      "location": "Singapore"
+    },
+    {
+      "actual": 107780.0,
+      "hgb_pred": 106302.0,
+      "lr_pred": 100384.0,
+      "role": "Product Manager",
+      "location": "Australia"
+    },
+    {
+      "actual": 153685.0,
+      "hgb_pred": 155787.0,
+      "lr_pred": 154834.0,
+      "role": "Cloud Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 97080.0,
+      "hgb_pred": 104216.0,
+      "lr_pred": 100652.0,
+      "role": "Business Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 131829.0,
+      "hgb_pred": 131674.0,
+      "lr_pred": 130334.0,
+      "role": "Data Scientist",
+      "location": "Australia"
+    },
+    {
+      "actual": 158791.0,
+      "hgb_pred": 162206.0,
+      "lr_pred": 164853.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 160173.0,
+      "hgb_pred": 171622.0,
+      "lr_pred": 171233.0,
+      "role": "Cloud Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 160575.0,
+      "hgb_pred": 164635.0,
+      "lr_pred": 163671.0,
+      "role": "AI Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 80969.0,
+      "hgb_pred": 78179.0,
+      "lr_pred": 71495.0,
+      "role": "Business Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 218420.0,
+      "hgb_pred": 215567.0,
+      "lr_pred": 212786.0,
+      "role": "Data Scientist",
+      "location": "USA"
+    },
+    {
+      "actual": 137651.0,
+      "hgb_pred": 134227.0,
+      "lr_pred": 154406.0,
+      "role": "Product Manager",
+      "location": "India"
+    },
+    {
+      "actual": 140171.0,
+      "hgb_pred": 141470.0,
+      "lr_pred": 144772.0,
+      "role": "Data Scientist",
+      "location": "USA"
+    },
+    {
+      "actual": 119170.0,
+      "hgb_pred": 114020.0,
+      "lr_pred": 131877.0,
+      "role": "Data Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 177612.0,
+      "hgb_pred": 184388.0,
+      "lr_pred": 183703.0,
+      "role": "Product Manager",
+      "location": "USA"
+    },
+    {
+      "actual": 158884.0,
+      "hgb_pred": 151357.0,
+      "lr_pred": 156589.0,
+      "role": "AI Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 134198.0,
+      "hgb_pred": 136824.0,
+      "lr_pred": 137028.0,
+      "role": "Backend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 201593.0,
+      "hgb_pred": 203094.0,
+      "lr_pred": 201078.0,
+      "role": "Data Scientist",
+      "location": "USA"
+    },
+    {
+      "actual": 128701.0,
+      "hgb_pred": 127426.0,
+      "lr_pred": 132740.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 119447.0,
+      "hgb_pred": 112507.0,
+      "lr_pred": 124160.0,
+      "role": "Software Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 107725.0,
+      "hgb_pred": 108595.0,
+      "lr_pred": 115288.0,
+      "role": "Business Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 107722.0,
+      "hgb_pred": 102423.0,
+      "lr_pred": 103157.0,
+      "role": "Frontend Developer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 127300.0,
+      "hgb_pred": 127451.0,
+      "lr_pred": 127143.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 150358.0,
+      "hgb_pred": 143875.0,
+      "lr_pred": 150493.0,
+      "role": "Cybersecurity Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 141853.0,
+      "hgb_pred": 139567.0,
+      "lr_pred": 145070.0,
+      "role": "Machine Learning Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 129742.0,
+      "hgb_pred": 130367.0,
+      "lr_pred": 129721.0,
+      "role": "Frontend Developer",
+      "location": "Remote"
+    },
+    {
+      "actual": 151793.0,
+      "hgb_pred": 152389.0,
+      "lr_pred": 157123.0,
+      "role": "Product Manager",
+      "location": "USA"
+    },
+    {
+      "actual": 153641.0,
+      "hgb_pred": 149514.0,
+      "lr_pred": 150781.0,
+      "role": "Frontend Developer",
+      "location": "Australia"
+    },
+    {
+      "actual": 162970.0,
+      "hgb_pred": 165421.0,
+      "lr_pred": 165814.0,
+      "role": "DevOps Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 121696.0,
+      "hgb_pred": 122672.0,
+      "lr_pred": 121984.0,
+      "role": "Cloud Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 119656.0,
+      "hgb_pred": 126102.0,
+      "lr_pred": 129828.0,
+      "role": "Cybersecurity Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 134029.0,
+      "hgb_pred": 138197.0,
+      "lr_pred": 140836.0,
+      "role": "Product Manager",
+      "location": "Canada"
+    },
+    {
+      "actual": 170135.0,
+      "hgb_pred": 160003.0,
+      "lr_pred": 160091.0,
+      "role": "AI Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 147027.0,
+      "hgb_pred": 138173.0,
+      "lr_pred": 137424.0,
+      "role": "Machine Learning Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 88571.0,
+      "hgb_pred": 80758.0,
+      "lr_pred": 72300.0,
+      "role": "Data Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 200951.0,
+      "hgb_pred": 205795.0,
+      "lr_pred": 201698.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 124710.0,
+      "hgb_pred": 116126.0,
+      "lr_pred": 118580.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Germany"
+    },
+    {
+      "actual": 160660.0,
+      "hgb_pred": 154479.0,
+      "lr_pred": 154895.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Australia"
+    },
+    {
+      "actual": 158404.0,
+      "hgb_pred": 156736.0,
+      "lr_pred": 158439.0,
+      "role": "Backend Developer",
+      "location": "Sweden"
+    },
+    {
+      "actual": 189993.0,
+      "hgb_pred": 190576.0,
+      "lr_pred": 191240.0,
+      "role": "AI Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 192812.0,
+      "hgb_pred": 184062.0,
+      "lr_pred": 186033.0,
+      "role": "Product Manager",
+      "location": "USA"
+    },
+    {
+      "actual": 234195.0,
+      "hgb_pred": 238711.0,
+      "lr_pred": 224032.0,
+      "role": "Data Scientist",
+      "location": "Canada"
+    },
+    {
+      "actual": 120942.0,
+      "hgb_pred": 125341.0,
+      "lr_pred": 134484.0,
+      "role": "Machine Learning Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 141715.0,
+      "hgb_pred": 145088.0,
+      "lr_pred": 149331.0,
+      "role": "Cloud Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 90680.0,
+      "hgb_pred": 90874.0,
+      "lr_pred": 99532.0,
+      "role": "Business Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 147414.0,
+      "hgb_pred": 142329.0,
+      "lr_pred": 148341.0,
+      "role": "Data Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 187884.0,
+      "hgb_pred": 186618.0,
+      "lr_pred": 193106.0,
+      "role": "AI Engineer",
+      "location": "Australia"
+    },
+    {
+      "actual": 138702.0,
+      "hgb_pred": 136021.0,
+      "lr_pred": 138911.0,
+      "role": "Business Analyst",
+      "location": "UK"
+    },
+    {
+      "actual": 127253.0,
+      "hgb_pred": 137243.0,
+      "lr_pred": 139558.0,
+      "role": "Software Engineer",
+      "location": "Singapore"
+    },
+    {
+      "actual": 134233.0,
+      "hgb_pred": 135137.0,
+      "lr_pred": 139091.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Canada"
+    },
+    {
+      "actual": 95061.0,
+      "hgb_pred": 94826.0,
+      "lr_pred": 110574.0,
+      "role": "Business Analyst",
+      "location": "USA"
+    },
+    {
+      "actual": 190604.0,
+      "hgb_pred": 192622.0,
+      "lr_pred": 192256.0,
+      "role": "Cloud Engineer",
+      "location": "Remote"
+    },
+    {
+      "actual": 139926.0,
+      "hgb_pred": 139065.0,
+      "lr_pred": 138453.0,
+      "role": "Product Manager",
+      "location": "Remote"
+    },
+    {
+      "actual": 69930.0,
+      "hgb_pred": 72291.0,
+      "lr_pred": 58481.0,
+      "role": "Data Analyst",
+      "location": "India"
+    },
+    {
+      "actual": 137776.0,
+      "hgb_pred": 131784.0,
+      "lr_pred": 130496.0,
+      "role": "Business Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 105997.0,
+      "hgb_pred": 109447.0,
+      "lr_pred": 118345.0,
+      "role": "Software Engineer",
+      "location": "India"
+    },
+    {
+      "actual": 122494.0,
+      "hgb_pred": 131400.0,
+      "lr_pred": 128741.0,
+      "role": "Product Manager",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 188270.0,
+      "hgb_pred": 190718.0,
+      "lr_pred": 192869.0,
+      "role": "Backend Developer",
+      "location": "USA"
+    },
+    {
+      "actual": 148246.0,
+      "hgb_pred": 148778.0,
+      "lr_pred": 146516.0,
+      "role": "Machine Learning Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 166764.0,
+      "hgb_pred": 173961.0,
+      "lr_pred": 172378.0,
+      "role": "Software Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 111160.0,
+      "hgb_pred": 104284.0,
+      "lr_pred": 99765.0,
+      "role": "Machine Learning Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 152062.0,
+      "hgb_pred": 152628.0,
+      "lr_pred": 152787.0,
+      "role": "Machine Learning Engineer",
+      "location": "Germany"
+    },
+    {
+      "actual": 140963.0,
+      "hgb_pred": 142809.0,
+      "lr_pred": 145111.0,
+      "role": "Software Engineer",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 115546.0,
+      "hgb_pred": 121250.0,
+      "lr_pred": 120561.0,
+      "role": "Data Analyst",
+      "location": "Remote"
+    },
+    {
+      "actual": 192575.0,
+      "hgb_pred": 191078.0,
+      "lr_pred": 194961.0,
+      "role": "AI Engineer",
+      "location": "UK"
+    },
+    {
+      "actual": 121320.0,
+      "hgb_pred": 114358.0,
+      "lr_pred": 115292.0,
+      "role": "Frontend Developer",
+      "location": "Germany"
+    },
+    {
+      "actual": 111442.0,
+      "hgb_pred": 112841.0,
+      "lr_pred": 110579.0,
+      "role": "Business Analyst",
+      "location": "Netherlands"
+    },
+    {
+      "actual": 144518.0,
+      "hgb_pred": 153593.0,
+      "lr_pred": 158826.0,
+      "role": "DevOps Engineer",
+      "location": "USA"
+    },
+    {
+      "actual": 162123.0,
+      "hgb_pred": 161434.0,
+      "lr_pred": 161507.0,
+      "role": "Cybersecurity Analyst",
+      "location": "Sweden"
+    },
+    {
+      "actual": 225176.0,
+      "hgb_pred": 228000.0,
+      "lr_pred": 214744.0,
+      "role": "Frontend Developer",
+      "location": "Canada"
+    }
+  ]
+}

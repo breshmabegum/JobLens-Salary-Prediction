@@ -1,0 +1,43 @@
+name: Update Live Job Data
+
+on:
+  schedule:
+    # Runs daily at 03:30 UTC (09:00 IST)
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-live-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pandas requests
+
+      - name: Fetch latest live jobs and update snapshot
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: python live_jobs_fetcher.py --update-snapshot --data-dir data --max-rows 2000
+
+      - name: Commit updated snapshot if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/live_jobs_snapshot.csv data/live_metadata.json data/fx_rates.json
+          if git diff --staged --quiet; then
+            echo "No changes in live job snapshot."
+          else
+            git commit -m "chore(data): auto-update live job market snapshot ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi
