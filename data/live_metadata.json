@@ -1,9 +1,9 @@
 {
-  "fetched_at_utc": "2027-01-01T09:50:01.845771+00:00",
-  "fetched_at_ist": "2027-01-01 15:20 IST",
+  "fetched_at_utc": "2027-01-02T10:43:44.407640+00:00",
+  "fetched_at_ist": "2027-01-02 16:13 IST",
   "mode": "live",
-  "total_jobs": 444,
-  "jobs_with_salary": 10,
+  "total_jobs": 452,
+  "jobs_with_salary": 12,
   "sources": {
     "Remotive": {
       "ok": true,
@@ -12,7 +12,7 @@
     },
     "Jobicy": {
       "ok": true,
-      "count": 135,
+      "count": 143,
       "error": null
     },
     "Arbeitnow": {
@@ -23,17 +23,17 @@
   },
   "fx_rates": {
     "USD": 1.0,
-    "INR": 93.627083,
-    "EUR": 0.945885,
-    "GBP": 0.787727,
-    "CAD": 1.444155,
-    "AUD": 1.543339,
-    "SGD": 1.30322,
-    "SEK": 10.622289,
-    "CHF": 0.872463
+    "INR": 93.671708,
+    "EUR": 0.946846,
+    "GBP": 0.788066,
+    "CAD": 1.44472,
+    "AUD": 1.543379,
+    "SGD": 1.303331,
+    "SEK": 10.632115,
+    "CHF": 0.87315
   },
-  "fx_updated": "Fri, 01 Jan 2027 00:02:31 +0000",
+  "fx_updated": "Sat, 02 Jan 2027 00:02:31 +0000",
   "fx_is_live": true,
-  "snapshot_total_jobs": 454,
-  "snapshot_jobs_with_salary": 10
+  "snapshot_total_jobs": 768,
+  "snapshot_jobs_with_salary": 12
 }
